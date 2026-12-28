@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W.Guard Eduard</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0b0f19;color:#fff}
+header{padding:28px 20px;text-align:center;background:#111827}
+h1{margin:0;color:#f5c542}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;padding:20px;max-width:1100px;margin:auto}
+.card{background:#1f2937;border-radius:14px;padding:18px;min-height:150px}
+.card h3{color:#f5c542}
+.badge{display:inline-block;background:#14532d;padding:4px 10px;border-radius:20px;font-size:12px}
+#msg{text-align:center;padding:20px;color:#d1d5db}
+</style>
+</head>
+<body>
+<header><h1>W.Guard Eduard</h1><p>Stories • Seasons • Episodes</p></header>
+<div id="msg">Loading books...</div>
+<div class="grid" id="books"></div>
+<script>
+const SUPABASE_URL="https://twmewtaecjaixolebpiy.supabase.co";
+const SUPABASE_KEY="sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV";
+fetch(SUPABASE_URL+"/rest/v1/books?select=*&status=eq.published&order=created_at.asc",{
+headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}
+})
+.then(r=>r.json())
+.then(data=>{
+document.getElementById("msg").textContent=data.length?data.length+" books found":"No published books yet";
+document.getElementById("books").innerHTML=data.map(b=>`
+<div class="card"><span class="badge">${b.access_level||"free"}</span>
+<h3>${b.title||"Untitled"}</h3><p>${b.description||b.caption||"Coming soon."}</p>
+<small>${b.author_name||"W.Guard Eduard"}</small></div>`).join("");
+})
+.catch(e=>{document.getElementById("msg").textContent="Error loading books";});
+</script>
+</body>
+</html>
+
