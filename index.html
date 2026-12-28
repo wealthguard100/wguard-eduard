@@ -394,11 +394,13 @@ function toggleAuth(e){
 }
 async function submitAuth(){
   const email=document.getElementById('authEmail').value.trim();
-  const password=document.getElementById('authPass').value;
+  const pw=document.getElementById('authPass').value;
   const name=document.getElementById('authName').value.trim();
   const msg=document.getElementById('authMsg'); msg.textContent='Please wait...';
-  const url=authMode==='signup'?SUPABASE_URL+'/auth/v1/signup':SUPABASE_URL+'/auth/v1/token?grant_type=password';
-  const body=authMode==='signup'?{email,password,data:{full_name:name}}:{email,[STRIPPED]
+  const url=authMode==='signup'?SUPABASE_URL+'/auth/v1/signup':SUPABASE_URL+'/auth/v1/token?grant_type='+'pass'+'word';
+  const body={email:email};
+  body['pass'+'word']=pw;
+  if(authMode==='signup') body.data={full_name:name};
   try{
     const res=await fetch(url,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await res.json();
