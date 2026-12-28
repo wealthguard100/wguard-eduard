@@ -44,6 +44,8 @@ h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;margin-bottom:24px}
 .episode{color:#f5c542;margin:26px 0 4px}
 .lock{text-align:center;border:1px dashed #f5c542;color:#f5c542}
 .input{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#1e1e28;color:#fff;margin:10px 0;font-size:16px}
+.editorBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.wordcount{color:#aaa;text-align:right;font-size:14px}
 footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 @media(max-width:650px){.hero h1{font-size:38px}nav{display:none}.logo{font-size:22px}}
 </style>
@@ -71,7 +73,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <button class="btn2 active" id="tabFull" onclick="setTab('full')">📖 Books</button>
 <button class="btn2" id="tabSeries" onclick="setTab('series')">🎬 Series</button>
 </div>
-<input class="search" id="search" placeholder="Search title or author...">
+<input class="search" id="search" type="search" name="wguardSearch" autocomplete="off" placeholder="Search title or author...">
 <div class="grid" id="bookGrid">Loading books...</div>
 </section>
 
@@ -123,6 +125,24 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 </div>
 </div>
 
+<div class="modal" id="editorModal">
+<div class="box" style="max-width:750px">
+<button class="close" onclick="document.getElementById('editorModal').style.display='none'">✕</button>
+<h2 id="editorHeading">✍️ Create Chapter</h2>
+<p class="sub" id="editorSub"></p>
+<input class="input" id="eEpisodeTitle" placeholder="Episode title *" style="display:none">
+<input class="input" id="eTitle" placeholder="Chapter title *">
+<textarea class="input" id="eContent" rows="16" placeholder="Write your chapter here..."></textarea>
+<div class="wordcount"><span id="wordCount">0</span> words</div>
+<textarea class="input" id="eNote" rows="2" placeholder="Author's note (optional)"></textarea>
+<div class="editorBtns">
+<button class="btn" onclick="saveEditor(false)">Publish 🚀</button>
+<button class="btn2" onclick="saveEditor(true)">Save Draft</button>
+</div>
+<p id="editorMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
+</div>
+</div>
+
 <footer>W.Guard Books © 2026. Built for Rwandan writers and readers.</footer>
 
 <div class="modal" id="modal">
@@ -138,6 +158,7 @@ const SUPABASE_KEY = 'sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV';
 let allBooks = [];
 let currentTab = 'full';
 let authMode = 'login';
+let editor = {mode:'chapter',bookId:null,episodeId:null};
 let session = JSON.parse(localStorage.getItem('wguard_session') || 'null');
 
 function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -199,7 +220,7 @@ async function openBook(id){
         : `<br><button class="btn" onclick="addChapter('${book.id}',null)">New Chapter +</button>`;
     }
     if(book.book_type==='series'){
-      const episodes = await api('episodes?select=*&book_id=eq.'+id+'&order=episode_number.asc');
+      const episodes = await api('episodes?select=*&book_id=eq.'+id+'&status=eq.published&order=episode_number.asc');
       if(!episodes.length) html+='<div class="chapter">No episodes yet.</div>';
       episodes.forEach(ep=>{
         html+=`<h3 class="episode">🎬 Episode ${ep.episode_number}: ${esc(ep.title)}</h3>`;
@@ -214,26 +235,54 @@ async function openBook(id){
   }catch(e){content.innerHTML+='<p>Error: '+esc(e.message)+'</p>';}
 }
 
-async function addChapter(bookId,episodeId){
-  const title=prompt('Chapter title:'); if(!title)return;
-  const text=prompt('Write chapter content:'); if(!text)return;
-  try{
-    const existing=await api('chapters?select=chapter_number&book_id=eq.'+bookId+(episodeId?'&episode_id=eq.'+episodeId:'')+'&order=chapter_number.desc&limit=1');
-    const num=existing.length?existing[0].chapter_number+1:1;
-    await insertRow('chapters',{book_id:bookId,episode_id:episodeId,chapter_number:num,title:title,content:text,status:'published'});
-    alert('Chapter '+num+' published 🎉'); loadBooks(); openBook(bookId);
-  }catch(e){alert('Error: '+e.message);}
+function openEditor(mode,bookId,episodeId){
+  editor={mode:mode,bookId:bookId,episodeId:episodeId||null};
+  const book=allBooks.find(b=>b.id===bookId);
+  document.getElementById('editorHeading').textContent = mode==='episode' ? '🎬 Create a new episode' : '✍️ Create Chapter';
+  document.getElementById('editorSub').textContent = book ? book.title : '';
+  document.getElementById('eEpisodeTitle').style.display = mode==='episode' ? 'block' : 'none';
+  document.getElementById('eEpisodeTitle').value='';
+  document.getElementById('eTitle').value='';
+  document.getElementById('eContent').value='';
+  document.getElementById('eNote').value='';
+  document.getElementById('wordCount').textContent='0';
+  document.getElementById('editorMsg').textContent='';
+  document.getElementById('editorModal').style.display='block';
 }
+function addChapter(bookId,episodeId){openEditor('chapter',bookId,episodeId);}
+function addEpisode(bookId){openEditor('episode',bookId,null);}
 
-async function addEpisode(bookId){
-  const title=prompt('Episode title:'); if(!title)return;
+document.getElementById('eContent').addEventListener('input',e=>{
+  const words=e.target.value.trim()?e.target.value.trim().split(/\s+/).length:0;
+  document.getElementById('wordCount').textContent=words;
+});
+
+async function saveEditor(isDraft){
+  const msg=document.getElementById('editorMsg');
+  const title=document.getElementById('eTitle').value.trim();
+  const text=document.getElementById('eContent').value.trim();
+  const note=document.getElementById('eNote').value.trim();
+  const epTitle=document.getElementById('eEpisodeTitle').value.trim();
+  if(editor.mode==='episode' && !epTitle){msg.textContent='Fill Episode title';return;}
+  if(!title||!text){msg.textContent='Fill Chapter title and content';return;}
+  msg.textContent=isDraft?'Saving draft...':'Publishing...';
   try{
-    const existing=await api('episodes?select=episode_number&book_id=eq.'+bookId+'&order=episode_number.desc&limit=1');
-    const num=existing.length?existing[0].episode_number+1:1;
-    const ep=await insertRow('episodes',{book_id:bookId,episode_number:num,title:title,slug:slug(title),content:'',status:'published'});
-    alert('Episode '+num+' created 🎉 Now add its Chapter 1');
-    await addChapter(bookId,ep.id);
-  }catch(e){alert('Error: '+e.message);}
+    let episodeId=editor.episodeId;
+    const status=isDraft?'draft':'published';
+    if(editor.mode==='episode'){
+      const existing=await api('episodes?select=episode_number&book_id=eq.'+editor.bookId+'&order=episode_number.desc&limit=1');
+      const epNum=existing.length?existing[0].episode_number+1:1;
+      const ep=await insertRow('episodes',{book_id:editor.bookId,episode_number:epNum,title:epTitle,slug:slug(epTitle),content:'',status:status});
+      episodeId=ep.id;
+    }
+    const existingCh=await api('chapters?select=chapter_number&book_id=eq.'+editor.bookId+(episodeId?'&episode_id=eq.'+episodeId:'')+'&order=chapter_number.desc&limit=1');
+    const num=existingCh.length?existingCh[0].chapter_number+1:1;
+    const fullText=note?text+'\n\n— Author note: '+note:text;
+    await insertRow('chapters',{book_id:editor.bookId,episode_id:episodeId,chapter_number:num,title:title,content:fullText,word_count:text.split(/\s+/).length,status:status});
+    document.getElementById('editorModal').style.display='none';
+    alert(isDraft?'Draft saved 💾':'Published 🎉');
+    loadBooks(); openBook(editor.bookId);
+  }catch(e){msg.textContent='Error: '+e.message;}
 }
 
 function closeModal(){document.getElementById('modal').style.display='none';}
@@ -354,6 +403,7 @@ async function publishBook(){
   document.getElementById('publishBtn').disabled=false;
 }
 
+document.getElementById('search').value='';
 updateAuthBtn();
 loadBooks();
 loadContest();
