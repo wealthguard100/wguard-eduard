@@ -19,6 +19,7 @@ nav a{color:#ddd;text-decoration:none;margin-left:20px;font-weight:bold}
 .btn{background:#f5c542;color:#111;border:0;padding:14px 26px;border-radius:30px;font-weight:900;cursor:pointer}
 .btn2{background:transparent;color:#f5c542;border:2px solid #f5c542;padding:12px 24px;border-radius:30px;font-weight:900;cursor:pointer}
 .btn2.active{background:#f5c542;color:#111}
+.btn:disabled,.btn2:disabled{opacity:.35;cursor:not-allowed}
 section{padding:45px 5%}
 h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;margin-bottom:24px}
 .search{width:100%;max-width:600px;padding:15px 20px;border-radius:30px;border:1px solid #333;background:#17171f;color:#fff;font-size:16px;margin-bottom:25px}
@@ -41,11 +42,15 @@ h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;margin-bottom:24px}
 .box{background:#15151d;max-width:800px;margin:auto;border-radius:22px;padding:30px;border:1px solid #333}
 .close{float:right;background:#f5c542;border:0;width:38px;height:38px;border-radius:50%;font-weight:900;cursor:pointer}
 .chapter{background:#1e1e28;padding:18px;border-radius:14px;margin:14px 0;line-height:1.7;white-space:pre-wrap}
+.chapterItem{background:#1e1e28;padding:18px;border-radius:14px;margin:12px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chapterItem:hover{border:1px solid #f5c542}
 .episode{color:#f5c542;margin:26px 0 4px}
-.lock{text-align:center;border:1px dashed #f5c542;color:#f5c542}
 .input{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#1e1e28;color:#fff;margin:10px 0;font-size:16px}
 .editorBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
 .wordcount{color:#aaa;text-align:right;font-size:14px}
+.readerTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.readerText{line-height:1.9;white-space:pre-wrap;font-size:18px;padding:10px 0 25px}
+.readerNav{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
 footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 @media(max-width:650px){.hero h1{font-size:38px}nav{display:none}.logo{font-size:22px}}
 </style>
@@ -143,6 +148,25 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 </div>
 </div>
 
+<div class="modal" id="readerModal" style="z-index:60">
+<div class="box" style="max-width:750px">
+<div class="readerTop">
+<button class="btn2" onclick="closeReader()">← Chapters</button>
+<div>
+<button class="btn2" onclick="changeFont(-2)">A-</button>
+<button class="btn2" onclick="changeFont(2)">A+</button>
+</div>
+</div>
+<p class="sub" id="readerBook"></p>
+<h2 id="readerTitle"></h2>
+<div class="readerText" id="readerText"></div>
+<div class="readerNav">
+<button class="btn2" id="prevBtn" onclick="moveReader(-1)">← Previous</button>
+<button class="btn" id="nextBtn" onclick="moveReader(1)">Next →</button>
+</div>
+</div>
+</div>
+
 <footer>W.Guard Books © 2026. Built for Rwandan writers and readers.</footer>
 
 <div class="modal" id="modal">
@@ -159,6 +183,10 @@ let allBooks = [];
 let currentTab = 'full';
 let authMode = 'login';
 let editor = {mode:'chapter',bookId:null,episodeId:null};
+let currentBook = null;
+let readerChapters = [];
+let readerIndex = 0;
+let readerFont = 18;
 let session = JSON.parse(localStorage.getItem('wguard_session') || 'null');
 
 function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -207,6 +235,7 @@ document.getElementById('search').addEventListener('input',renderBooks);
 
 async function openBook(id){
   const book = allBooks.find(b=>b.id===id);
+  currentBook = book;
   const modal = document.getElementById('modal');
   const content = document.getElementById('modalContent');
   modal.style.display='block';
@@ -219,6 +248,7 @@ async function openBook(id){
         ? `<br><button class="btn" onclick="addEpisode('${book.id}')">New Episode +</button>`
         : `<br><button class="btn" onclick="addChapter('${book.id}',null)">New Chapter +</button>`;
     }
+    readerChapters = [];
     if(book.book_type==='series'){
       const episodes = await api('episodes?select=*&book_id=eq.'+id+'&status=eq.published&order=episode_number.asc');
       if(!episodes.length) html+='<div class="chapter">No episodes yet.</div>';
@@ -226,14 +256,54 @@ async function openBook(id){
         html+=`<h3 class="episode">🎬 Episode ${ep.episode_number}: ${esc(ep.title)}</h3>`;
         if(session) html+=`<button class="btn2" onclick="addChapter('${book.id}','${ep.id}')">New Chapter in this Episode +</button>`;
         const epsChapters = chapters.filter(ch=>ch.episode_id===ep.id);
-        html+=epsChapters.length?epsChapters.map(ch=>`<div class="chapter"><h3>Chapter ${ch.chapter_number}: ${esc(ch.title)}</h3><br>${esc(ch.content)}</div>`).join(''):'<div class="chapter">No chapters in this episode yet.</div>';
+        if(!epsChapters.length) html+='<div class="chapter">No chapters in this episode yet.</div>';
+        epsChapters.forEach(ch=>{
+          const idx = readerChapters.length;
+          readerChapters.push({...ch,episode_number:ep.episode_number,episode_title:ep.title});
+          html+=`<div class="chapterItem" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}</span><span>▶</span></div>`;
+        });
       });
     }else{
-      html+=chapters.length?chapters.map(ch=>`<div class="chapter"><h3>Chapter ${ch.chapter_number}: ${esc(ch.title)}</h3><br>${esc(ch.content)}</div>`).join(''):'<div class="chapter">No free chapters yet.</div>';
+      if(!chapters.length) html+='<div class="chapter">No free chapters yet.</div>';
+      chapters.forEach(ch=>{
+        const idx = readerChapters.length;
+        readerChapters.push(ch);
+        html+=`<div class="chapterItem" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}</span><span>▶</span></div>`;
+      });
     }
     content.innerHTML=html;
   }catch(e){content.innerHTML+='<p>Error: '+esc(e.message)+'</p>';}
 }
+
+function openReader(idx){
+  readerIndex = idx;
+  document.getElementById('readerModal').style.display='block';
+  renderReader();
+}
+function renderReader(){
+  const ch = readerChapters[readerIndex];
+  if(!ch) return;
+  document.getElementById('readerBook').textContent =
+    currentBook.title + (ch.episode_number ? ' • Episode '+ch.episode_number+': '+ch.episode_title : '');
+  document.getElementById('readerTitle').textContent = 'Chapter '+ch.chapter_number+': '+ch.title;
+  const textEl = document.getElementById('readerText');
+  textEl.textContent = ch.content || '';
+  textEl.style.fontSize = readerFont+'px';
+  document.getElementById('prevBtn').disabled = readerIndex===0;
+  document.getElementById('nextBtn').disabled = readerIndex===readerChapters.length-1;
+  document.getElementById('readerModal').scrollTop = 0;
+}
+function moveReader(step){
+  const next = readerIndex + step;
+  if(next<0 || next>=readerChapters.length) return;
+  readerIndex = next;
+  renderReader();
+}
+function changeFont(step){
+  readerFont = Math.min(30,Math.max(14,readerFont+step));
+  renderReader();
+}
+function closeReader(){document.getElementById('readerModal').style.display='none';}
 
 function openEditor(mode,bookId,episodeId){
   editor={mode:mode,bookId:bookId,episodeId:episodeId||null};
@@ -328,7 +398,7 @@ async function submitAuth(){
   const name=document.getElementById('authName').value.trim();
   const msg=document.getElementById('authMsg'); msg.textContent='Please wait...';
   const url=authMode==='signup'?SUPABASE_URL+'/auth/v1/signup':SUPABASE_URL+'/auth/v1/token?grant_type=password';
-  const body=authMode==='signup'?{email,password,data:{full_name:name}}:{email,password};
+  const body=authMode==='signup'?{email,password,data:{full_name:name}}:{email,[STRIPPED]
   try{
     const res=await fetch(url,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await res.json();
