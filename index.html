@@ -18,9 +18,11 @@ nav a{color:#ddd;text-decoration:none;margin-left:20px;font-weight:bold}
 .hero p{color:#ccc;margin:18px auto;max-width:650px;font-size:18px}
 .btn{background:#f5c542;color:#111;border:0;padding:14px 26px;border-radius:30px;font-weight:900;cursor:pointer}
 .btn2{background:transparent;color:#f5c542;border:2px solid #f5c542;padding:12px 24px;border-radius:30px;font-weight:900;cursor:pointer}
+.btn2.active{background:#f5c542;color:#111}
 section{padding:45px 5%}
 h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;margin-bottom:24px}
 .search{width:100%;max-width:600px;padding:15px 20px;border-radius:30px;border:1px solid #333;background:#17171f;color:#fff;font-size:16px;margin-bottom:25px}
+.tabs{display:flex;gap:12px;margin-bottom:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
 .card{background:#17171f;border:1px solid #262633;border-radius:18px;overflow:hidden;cursor:pointer;transition:.25s}
 .card:hover{transform:translateY(-6px);border-color:#f5c542}
@@ -39,6 +41,7 @@ h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;margin-bottom:24px}
 .box{background:#15151d;max-width:800px;margin:auto;border-radius:22px;padding:30px;border:1px solid #333}
 .close{float:right;background:#f5c542;border:0;width:38px;height:38px;border-radius:50%;font-weight:900;cursor:pointer}
 .chapter{background:#1e1e28;padding:18px;border-radius:14px;margin:14px 0;line-height:1.7;white-space:pre-wrap}
+.episode{color:#f5c542;margin:26px 0 4px}
 .lock{text-align:center;border:1px dashed #f5c542;color:#f5c542}
 .input{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#1e1e28;color:#fff;margin:10px 0;font-size:16px}
 footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
@@ -62,15 +65,17 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 </div>
 
 <section id="books">
-<h2>📚 Books</h2>
+<h2>📚 Books & Series</h2>
 <p class="sub">Loaded live from your database.</p>
+<div class="tabs">
+<button class="btn2 active" id="tabFull" onclick="setTab('full')">📖 Books</button>
+<button class="btn2" id="tabSeries" onclick="setTab('series')">🎬 Series</button>
+</div>
 <input class="search" id="search" placeholder="Search title or author...">
 <div class="grid" id="bookGrid">Loading books...</div>
 </section>
 
-<section id="contest">
-<div class="contest" id="contestBox">Loading contest...</div>
-</section>
+<section id="contest"><div class="contest" id="contestBox">Loading contest...</div></section>
 
 <section id="plans">
 <h2>👑 Premium Plans</h2>
@@ -87,10 +92,8 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <input class="input" id="authEmail" type="email" placeholder="Email">
 <input class="input" id="authPass" type="password" placeholder="Password">
 <button class="btn" style="width:100%" id="authSubmit" onclick="submitAuth()">Login</button>
-<p style="text-align:center;margin-top:18px;color:#aaa">
-<span id="authSwitchText">No account?</span>
-<a href="#" style="color:#f5c542;font-weight:bold" onclick="toggleAuth(event)" id="authSwitch">Sign Up</a>
-</p>
+<p style="text-align:center;margin-top:18px;color:#aaa"><span id="authSwitchText">No account?</span>
+<a href="#" style="color:#f5c542;font-weight:bold" onclick="toggleAuth(event)" id="authSwitch">Sign Up</a></p>
 <p id="authMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
 </div>
 </div>
@@ -98,16 +101,21 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <div class="modal" id="writeModal">
 <div class="box" style="max-width:650px">
 <button class="close" onclick="document.getElementById('writeModal').style.display='none'">✕</button>
-<h2>✍️ Publish Your Book</h2>
-<p class="sub">Add your book and Chapter 1. It will appear immediately.</p>
+<h2>✍️ Publish Your Story</h2>
+<p class="sub">Full Book has Chapters. Series has Episodes, and each Episode has Chapters.</p>
+<select class="input" id="wType" onchange="updateWriteForm()">
+<option value="full">📖 Full Book</option>
+<option value="series">🎬 Series</option>
+</select>
 <input class="input" id="wTitle" placeholder="Book title *">
 <input class="input" id="wAuthor" placeholder="Author name *">
-<textarea class="input" id="wDesc" rows="3" placeholder="Book description"></textarea>
+<textarea class="input" id="wDesc" rows="3" placeholder="Description"></textarea>
 <select class="input" id="wLang">
 <option value="rw">Kinyarwanda</option>
 <option value="en">English</option>
 <option value="fr">French</option>
 </select>
+<input class="input" id="wEpisodeTitle" placeholder="Episode 1 title *" value="Episode 1" style="display:none">
 <input class="input" id="wChapterTitle" placeholder="Chapter 1 title *" value="Chapter 1">
 <textarea class="input" id="wContent" rows="10" placeholder="Write Chapter 1 here... *"></textarea>
 <button class="btn" style="width:100%" onclick="publishBook()" id="publishBtn">Publish Book 🚀</button>
@@ -128,197 +136,222 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 const SUPABASE_URL = 'https://twmewtaecjaixolebpiy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV';
 let allBooks = [];
+let currentTab = 'full';
 let authMode = 'login';
 let session = JSON.parse(localStorage.getItem('wguard_session') || 'null');
 
-function esc(t){
-  return String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function slug(t){return t.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now();}
 
 async function api(path){
-  const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
-    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer ' + (session ? session.access_token : SUPABASE_KEY)}
-  });
+  const res = await fetch(SUPABASE_URL + '/rest/v1/' + path,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?session.access_token:SUPABASE_KEY)}});
   const data = await res.json();
-  if(!res.ok) throw new Error(data.message || data.hint || 'API error ' + res.status);
+  if(!res.ok) throw new Error(data.message||data.hint||'API error '+res.status);
   return data;
 }
 
 async function loadBooks(){
   try{
     allBooks = await api('books?select=*&status=eq.published&order=created_at.desc');
-    renderBooks(allBooks);
-  }catch(e){
-    document.getElementById('bookGrid').innerHTML = 'Error loading books: ' + esc(e.message);
-  }
+    renderBooks();
+  }catch(e){document.getElementById('bookGrid').innerHTML='Error loading books: '+esc(e.message);}
 }
 
-function renderBooks(books){
+function setTab(tab){
+  currentTab = tab;
+  document.getElementById('tabFull').classList.toggle('active',tab==='full');
+  document.getElementById('tabSeries').classList.toggle('active',tab==='series');
+  renderBooks();
+}
+
+function renderBooks(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const books = allBooks.filter(b =>
+    (b.book_type||'full')===currentTab &&
+    ((b.title||'').toLowerCase().includes(q)||(b.author_name||'').toLowerCase().includes(q))
+  );
   const grid = document.getElementById('bookGrid');
-  if(!books.length){ grid.innerHTML = 'No books found.'; return; }
-  grid.innerHTML = books.map(book => `
+  if(!books.length){grid.innerHTML = currentTab==='series'?'No series yet. Publish the first Series 🎬':'No books found.';return;}
+  grid.innerHTML = books.map(book=>`
     <div class="card" onclick="openBook('${book.id}')">
-      <div class="cover">${book.cover_url ? `<img src="${esc(book.cover_url)}" alt="${esc(book.title)}">` : esc(book.title)}</div>
+      <div class="cover">${book.cover_url?`<img src="${esc(book.cover_url)}" alt="${esc(book.title)}">`:esc(book.title)}</div>
       <div class="info">
-        <span class="badge">${book.is_premium ? '👑 PREMIUM' : 'FREE'}</span>
+        <span class="badge">${book.book_type==='series'?'🎬 SERIES':(book.is_premium?'👑 PREMIUM':'FREE')}</span>
         <h3>${esc(book.title)}</h3>
-        <div class="meta">${esc(book.author_name || 'W.Guard Writer')}<br>${book.total_chapters || 0} chapters • ${esc(book.language || 'rw')}</div>
+        <div class="meta">${esc(book.author_name||'W.Guard Writer')}<br>${book.total_chapters||0} chapters • ${esc(book.language||'rw')}</div>
       </div>
     </div>`).join('');
 }
-
-document.getElementById('search').addEventListener('input', e => {
-  const q = e.target.value.toLowerCase();
-  renderBooks(allBooks.filter(b => (b.title||'').toLowerCase().includes(q) || (b.author_name||'').toLowerCase().includes(q)));
-});
+document.getElementById('search').addEventListener('input',renderBooks);
 
 async function openBook(id){
-  const book = allBooks.find(b => b.id === id);
+  const book = allBooks.find(b=>b.id===id);
   const modal = document.getElementById('modal');
   const content = document.getElementById('modalContent');
-  modal.style.display = 'block';
-  content.innerHTML = `<h2>${esc(book.title)}</h2><p class="sub">Loading chapters...</p>`;
+  modal.style.display='block';
+  content.innerHTML=`<h2>${esc(book.title)}</h2><p class="sub">Loading...</p>`;
   try{
-    const chapters = await api('chapters?select=*&book_id=eq.' + id + '&status=eq.published&order=chapter_number.asc');
-    let html = `<h2>${esc(book.title)}</h2><p class="sub">By ${esc(book.author_name || 'W.Guard Writer')}</p><p style="line-height:1.7">${esc(book.description || '')}</p>`;
-    html += chapters.length ? chapters.map(ch => `<div class="chapter"><h3>Chapter ${ch.chapter_number}: ${esc(ch.title)}</h3><br>${esc(ch.content)}</div>`).join('') : '<div class="chapter">No free chapters yet.</div>';
-    const locked = (book.total_chapters || 0) - chapters.length;
-    if(locked > 0){
-      html += `<div class="chapter lock">🔒 ${locked} Premium chapter(s) locked.<br><br><button class="btn" onclick="closeModal();document.getElementById('plans').scrollIntoView()">Unlock Premium</button></div>`;
+    const chapters = await api('chapters?select=*&book_id=eq.'+id+'&status=eq.published&order=chapter_number.asc');
+    let html=`<h2>${esc(book.title)}</h2><p class="sub">By ${esc(book.author_name||'W.Guard Writer')}</p><p style="line-height:1.7">${esc(book.description||'')}</p>`;
+    if(session){
+      html += book.book_type==='series'
+        ? `<br><button class="btn" onclick="addEpisode('${book.id}')">New Episode +</button>`
+        : `<br><button class="btn" onclick="addChapter('${book.id}',null)">New Chapter +</button>`;
     }
-    content.innerHTML = html;
-  }catch(e){ content.innerHTML += '<p>Error: ' + esc(e.message) + '</p>'; }
+    if(book.book_type==='series'){
+      const episodes = await api('episodes?select=*&book_id=eq.'+id+'&order=episode_number.asc');
+      if(!episodes.length) html+='<div class="chapter">No episodes yet.</div>';
+      episodes.forEach(ep=>{
+        html+=`<h3 class="episode">🎬 Episode ${ep.episode_number}: ${esc(ep.title)}</h3>`;
+        if(session) html+=`<button class="btn2" onclick="addChapter('${book.id}','${ep.id}')">New Chapter in this Episode +</button>`;
+        const epsChapters = chapters.filter(ch=>ch.episode_id===ep.id);
+        html+=epsChapters.length?epsChapters.map(ch=>`<div class="chapter"><h3>Chapter ${ch.chapter_number}: ${esc(ch.title)}</h3><br>${esc(ch.content)}</div>`).join(''):'<div class="chapter">No chapters in this episode yet.</div>';
+      });
+    }else{
+      html+=chapters.length?chapters.map(ch=>`<div class="chapter"><h3>Chapter ${ch.chapter_number}: ${esc(ch.title)}</h3><br>${esc(ch.content)}</div>`).join(''):'<div class="chapter">No free chapters yet.</div>';
+    }
+    content.innerHTML=html;
+  }catch(e){content.innerHTML+='<p>Error: '+esc(e.message)+'</p>';}
 }
 
-function closeModal(){ document.getElementById('modal').style.display = 'none'; }
+async function addChapter(bookId,episodeId){
+  const title=prompt('Chapter title:'); if(!title)return;
+  const text=prompt('Write chapter content:'); if(!text)return;
+  try{
+    const existing=await api('chapters?select=chapter_number&book_id=eq.'+bookId+(episodeId?'&episode_id=eq.'+episodeId:'')+'&order=chapter_number.desc&limit=1');
+    const num=existing.length?existing[0].chapter_number+1:1;
+    await insertRow('chapters',{book_id:bookId,episode_id:episodeId,chapter_number:num,title:title,content:text,status:'published'});
+    alert('Chapter '+num+' published 🎉'); loadBooks(); openBook(bookId);
+  }catch(e){alert('Error: '+e.message);}
+}
+
+async function addEpisode(bookId){
+  const title=prompt('Episode title:'); if(!title)return;
+  try{
+    const existing=await api('episodes?select=episode_number&book_id=eq.'+bookId+'&order=episode_number.desc&limit=1');
+    const num=existing.length?existing[0].episode_number+1:1;
+    const ep=await insertRow('episodes',{book_id:bookId,episode_number:num,title:title,slug:slug(title),content:'',status:'published'});
+    alert('Episode '+num+' created 🎉 Now add its Chapter 1');
+    await addChapter(bookId,ep.id);
+  }catch(e){alert('Error: '+e.message);}
+}
+
+function closeModal(){document.getElementById('modal').style.display='none';}
 
 async function loadContest(){
   try{
-    const data = await api('contests?select=*&status=eq.active&limit=1');
-    if(!data.length){ document.getElementById('contestBox').innerHTML = 'No active contest.'; return; }
-    const c = data[0];
-    document.getElementById('contestBox').innerHTML = `<h2>🏆 ${esc(c.title)}</h2><p>${esc(c.description || '')}</p><div class="prize">${Number(c.prize_pool_rwf || 0).toLocaleString()} RWF</div><p><b>Ends:</b> ${new Date(c.ends_at).toLocaleDateString()}</p>`;
-  }catch(e){ document.getElementById('contestBox').innerHTML = 'Contest error: ' + esc(e.message); }
+    const data=await api('contests?select=*&status=eq.active&limit=1');
+    if(!data.length){document.getElementById('contestBox').innerHTML='No active contest.';return;}
+    const c=data[0];
+    document.getElementById('contestBox').innerHTML=`<h2>🏆 ${esc(c.title)}</h2><p>${esc(c.description||'')}</p><div class="prize">${Number(c.prize_pool_rwf||0).toLocaleString()} RWF</div><p><b>Ends:</b> ${new Date(c.ends_at).toLocaleDateString()}</p>`;
+  }catch(e){document.getElementById('contestBox').innerHTML='Contest error: '+esc(e.message);}
 }
 
 async function loadPlans(){
   try{
-    const data = await api('plans?select=*&is_active=eq.true&order=price_rwf.asc');
-    document.getElementById('planGrid').innerHTML = data.map((p,i) => `
-      <div class="plan ${i === data.length - 1 ? 'popular' : ''}">
-        <h3>${esc(p.name)}</h3>
-        <div class="price">${Number(p.price_rwf).toLocaleString()} RWF</div>
+    const data=await api('plans?select=*&is_active=eq.true&order=price_rwf.asc');
+    document.getElementById('planGrid').innerHTML=data.map((p,i)=>`
+      <div class="plan ${i===data.length-1?'popular':''}">
+        <h3>${esc(p.name)}</h3><div class="price">${Number(p.price_rwf).toLocaleString()} RWF</div>
         <p class="meta">${p.duration_days} days of Premium</p><br>
         <button class="btn" onclick="alert('Payment coming next: MTN MoMo and Airtel Money')">Choose Plan</button>
       </div>`).join('');
-  }catch(e){ document.getElementById('planGrid').innerHTML = 'Plans error: ' + esc(e.message); }
+  }catch(e){document.getElementById('planGrid').innerHTML='Plans error: '+esc(e.message);}
 }
 
-function updateAuthBtn(){
-  document.getElementById('authBtn').textContent = session && session.user ? '👤 ' + session.user.email.split('@')[0] + ' | Logout' : 'Login';
-}
-
+function updateAuthBtn(){document.getElementById('authBtn').textContent=session&&session.user?'👤 '+session.user.email.split('@')[0]+' | Logout':'Login';}
 function openAuth(){
-  if(session){
-    localStorage.removeItem('wguard_session');
-    session = null;
-    updateAuthBtn();
-    alert('Logged out');
-    return;
-  }
-  document.getElementById('authModal').style.display = 'block';
+  if(session){localStorage.removeItem('wguard_session');session=null;updateAuthBtn();alert('Logged out');return;}
+  document.getElementById('authModal').style.display='block';
 }
-
 function toggleAuth(e){
   e.preventDefault();
-  authMode = authMode === 'login' ? 'signup' : 'login';
-  document.getElementById('authTitle').textContent = authMode === 'login' ? 'Login' : 'Sign Up';
-  document.getElementById('authSubmit').textContent = authMode === 'login' ? 'Login' : 'Create Account';
-  document.getElementById('authName').style.display = authMode === 'signup' ? 'block' : 'none';
-  document.getElementById('authSwitch').textContent = authMode === 'login' ? 'Sign Up' : 'Login';
-  document.getElementById('authSwitchText').textContent = authMode === 'login' ? 'No account?' : 'Already have account?';
+  authMode=authMode==='login'?'signup':'login';
+  document.getElementById('authTitle').textContent=authMode==='login'?'Login':'Sign Up';
+  document.getElementById('authSubmit').textContent=authMode==='login'?'Login':'Create Account';
+  document.getElementById('authName').style.display=authMode==='signup'?'block':'none';
+  document.getElementById('authSwitch').textContent=authMode==='login'?'Sign Up':'Login';
+  document.getElementById('authSwitchText').textContent=authMode==='login'?'No account?':'Already have account?';
 }
-
 async function submitAuth(){
-  const email = document.getElementById('authEmail').value.trim();
-  const password = document.getElementById('authPass').value;
-  const name = document.getElementById('authName').value.trim();
-  const msg = document.getElementById('authMsg');
-  msg.textContent = 'Please wait...';
-  const url = authMode === 'signup' ? SUPABASE_URL + '/auth/v1/signup' : SUPABASE_URL + '/auth/v1/token?grant_type=password';
-  const body = authMode === 'signup' ? {email, password, data:{full_name:name}} : {email, password};
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPass').value;
+  const name=document.getElementById('authName').value.trim();
+  const msg=document.getElementById('authMsg'); msg.textContent='Please wait...';
+  const url=authMode==='signup'?SUPABASE_URL+'/auth/v1/signup':SUPABASE_URL+'/auth/v1/token?grant_type=password';
+  const body=authMode==='signup'?{email,password,data:{full_name:name}}:{email,password};
   try{
-    const res = await fetch(url, {method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const data = await res.json();
-    if(!res.ok){ msg.textContent = data.msg || data.message || data.error_description || 'Error, try again'; return; }
+    const res=await fetch(url,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await res.json();
+    if(!res.ok){msg.textContent=data.msg||data.message||data.error_description||'Error, try again';return;}
     if(data.access_token){
-      session = data;
-      localStorage.setItem('wguard_session', JSON.stringify(data));
-      updateAuthBtn();
-      document.getElementById('authModal').style.display = 'none';
-      alert('Welcome to W.Guard Books 🎉');
+      session=data;localStorage.setItem('wguard_session',JSON.stringify(data));updateAuthBtn();
+      document.getElementById('authModal').style.display='none';alert('Welcome to W.Guard Books 🎉');
     }else{
-      msg.textContent = 'Account created. Now Login.';
-      authMode = 'login';
-      document.getElementById('authTitle').textContent = 'Login';
-      document.getElementById('authSubmit').textContent = 'Login';
-      document.getElementById('authName').style.display = 'none';
+      msg.textContent='Account created. Now Login.';authMode='login';
+      document.getElementById('authTitle').textContent='Login';
+      document.getElementById('authSubmit').textContent='Login';
+      document.getElementById('authName').style.display='none';
     }
-  }catch(e){ msg.textContent = 'Network error: ' + e.message; }
+  }catch(e){msg.textContent='Network error: '+e.message;}
 }
 
 function openWrite(){
-  if(!session){
-    alert('Please Login first to publish a book');
-    openAuth();
-    return;
-  }
-  document.getElementById('writeModal').style.display = 'block';
+  if(!session){alert('Please Login first to publish');openAuth();return;}
+  document.getElementById('writeModal').style.display='block';
+}
+function updateWriteForm(){
+  const isSeries=document.getElementById('wType').value==='series';
+  document.getElementById('wEpisodeTitle').style.display=isSeries?'block':'none';
+  document.getElementById('wTitle').placeholder=isSeries?'Series title *':'Book title *';
+  document.getElementById('publishBtn').textContent=isSeries?'Publish Series 🚀':'Publish Book 🚀';
 }
 
-async function insertRow(table, row){
-  const res = await fetch(SUPABASE_URL + '/rest/v1/' + table, {
+async function insertRow(table,row){
+  const res=await fetch(SUPABASE_URL+'/rest/v1/'+table,{
     method:'POST',
-    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer ' + session.access_token,'Content-Type':'application/json','Prefer':'return=representation'},
+    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json','Prefer':'return=representation'},
     body:JSON.stringify(row)
   });
-  const data = await res.json();
-  if(!res.ok) throw new Error(data.message || data.hint || 'Error ' + res.status);
+  const data=await res.json();
+  if(!res.ok) throw new Error(data.message||data.hint||'Error '+res.status);
   return data[0];
 }
 
 async function publishBook(){
-  const msg = document.getElementById('writeMsg');
-  const title = document.getElementById('wTitle').value.trim();
-  const author = document.getElementById('wAuthor').value.trim();
-  const content = document.getElementById('wContent').value.trim();
-  if(!title || !author || !content){ msg.textContent = 'Fill Book title, Author name, and Chapter 1'; return; }
-  msg.textContent = 'Publishing...';
-  document.getElementById('publishBtn').disabled = true;
+  const msg=document.getElementById('writeMsg');
+  const type=document.getElementById('wType').value;
+  const title=document.getElementById('wTitle').value.trim();
+  const author=document.getElementById('wAuthor').value.trim();
+  const content=document.getElementById('wContent').value.trim();
+  if(!title||!author||!content){msg.textContent='Fill title, Author name, and Chapter 1';return;}
+  msg.textContent='Publishing...';
+  document.getElementById('publishBtn').disabled=true;
   try{
-    const book = await insertRow('books', {
-      title:title,
-      author_name:author,
+    const book=await insertRow('books',{
+      title:title,author_name:author,book_type:type,
       description:document.getElementById('wDesc').value.trim(),
       language:document.getElementById('wLang').value,
-      is_premium:false,
-      status:'published',
-      total_chapters:1
+      is_premium:false,status:'published',total_chapters:1
     });
-    await insertRow('chapters', {
-      book_id:book.id,
-      chapter_number:1,
-      title:document.getElementById('wChapterTitle').value.trim() || 'Chapter 1',
-      content:content,
-      status:'published'
+    let episodeId=null;
+    if(type==='series'){
+      const epTitle=document.getElementById('wEpisodeTitle').value.trim()||'Episode 1';
+      const ep=await insertRow('episodes',{book_id:book.id,episode_number:1,title:epTitle,slug:slug(epTitle),content:'',status:'published'});
+      episodeId=ep.id;
+    }
+    await insertRow('chapters',{
+      book_id:book.id,episode_id:episodeId,chapter_number:1,
+      title:document.getElementById('wChapterTitle').value.trim()||'Chapter 1',
+      content:content,status:'published'
     });
-    msg.textContent = 'Published 🎉';
-    document.getElementById('writeModal').style.display = 'none';
-    alert('Your book is live 🎉');
-    loadBooks();
+    msg.textContent='Published 🎉';
+    document.getElementById('writeModal').style.display='none';
+    alert(type==='series'?'Your Series is live 🎬':'Your book is live 🎉');
+    setTab(type); loadBooks();
     document.getElementById('books').scrollIntoView();
-  }catch(e){ msg.textContent = 'Error: ' + e.message; }
-  document.getElementById('publishBtn').disabled = false;
+  }catch(e){msg.textContent='Error: '+e.message;}
+  document.getElementById('publishBtn').disabled=false;
 }
 
 updateAuthBtn();
