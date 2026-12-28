@@ -40,6 +40,7 @@ h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;margin-bottom:24px}
 .close{float:right;background:#f5c542;border:0;width:38px;height:38px;border-radius:50%;font-weight:900;cursor:pointer}
 .chapter{background:#1e1e28;padding:18px;border-radius:14px;margin:14px 0;line-height:1.7;white-space:pre-wrap}
 .lock{text-align:center;border:1px dashed #f5c542;color:#f5c542}
+.input{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#1e1e28;color:#fff;margin:10px 0;font-size:16px}
 footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 @media(max-width:650px){.hero h1{font-size:38px}nav{display:none}}
 </style>
@@ -49,6 +50,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <header>
 <div class="logo"><img src="logo.jpg" alt="W.Guard Logo">W.<span>Guard</span></div>
 <nav><a href="#books">Books</a><a href="#contest">Contest</a><a href="#plans">Premium</a></nav>
+<button class="btn" id="authBtn" onclick="openAuth()">Login</button>
 </header>
 
 <div class="hero">
@@ -75,6 +77,23 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <div class="plans" id="planGrid">Loading plans...</div>
 </section>
 
+<div class="modal" id="authModal">
+<div class="box" style="max-width:450px">
+<button class="close" onclick="document.getElementById('authModal').style.display='none'">✕</button>
+<h2 id="authTitle">Login</h2>
+<p class="sub">Welcome to W.Guard Books</p>
+<input class="input" id="authName" placeholder="Full name" style="display:none">
+<input class="input" id="authEmail" type="email" placeholder="Email">
+<input class="input" id="authPass" type="password" placeholder="Password">
+<button class="btn" style="width:100%" id="authSubmit" onclick="submitAuth()">Login</button>
+<p style="text-align:center;margin-top:18px;color:#aaa">
+<span id="authSwitchText">No account?</span>
+<a href="#" style="color:#f5c542;font-weight:bold" onclick="toggleAuth(event)" id="authSwitch">Sign Up</a>
+</p>
+<p id="authMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
+</div>
+</div>
+
 <footer>W.Guard Books © 2026. Built for Rwandan writers and readers.</footer>
 
 <div class="modal" id="modal">
@@ -100,7 +119,7 @@ async function api(path){
   const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
     headers: {
       'apikey': SUPABASE_KEY,
-      'Authorization': 'Bearer ' + SUPABASE_KEY
+      'Authorization': 'Bearer ' + (session ? session.access_token : SUPABASE_KEY)
     }
   });
   const data = await res.json();
@@ -214,6 +233,82 @@ async function loadPlans(){
   }
 }
 
+let authMode = 'login';
+let session = JSON.parse(localStorage.getItem('wguard_session') || 'null');
+
+function updateAuthBtn(){
+  document.getElementById('authBtn').textContent =
+    session && session.user ? '👤 ' + session.user.email.split('@')[0] + ' | Logout' : 'Login';
+}
+
+function openAuth(){
+  if(session){
+    localStorage.removeItem('wguard_session');
+    session = null;
+    updateAuthBtn();
+    alert('Logged out');
+    return;
+  }
+  document.getElementById('authModal').style.display = 'block';
+}
+
+function toggleAuth(e){
+  e.preventDefault();
+  authMode = authMode === 'login' ? 'signup' : 'login';
+  document.getElementById('authTitle').textContent = authMode === 'login' ? 'Login' : 'Sign Up';
+  document.getElementById('authSubmit').textContent = authMode === 'login' ? 'Login' : 'Create Account';
+  document.getElementById('authName').style.display = authMode === 'signup' ? 'block' : 'none';
+  document.getElementById('authSwitch').textContent = authMode === 'login' ? 'Sign Up' : 'Login';
+  document.getElementById('authSwitchText').textContent = authMode === 'login' ? 'No account?' : 'Already have account?';
+}
+
+async function submitAuth(){
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPass').value;
+  const name = document.getElementById('authName').value.trim();
+  const msg = document.getElementById('authMsg');
+  msg.textContent = 'Please wait...';
+
+  const url = authMode === 'signup'
+    ? SUPABASE_URL + '/auth/v1/signup'
+    : SUPABASE_URL + '/auth/v1/token?grant_type=password';
+
+  const body = authMode === 'signup'
+    ? {email, password, data:{full_name:name}}
+    : {email, password};
+
+  try{
+    const res = await fetch(url, {
+      method:'POST',
+      headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    const data = await res.json();
+
+    if(!res.ok){
+      msg.textContent = data.msg || data.message || data.error_description || 'Error, try again';
+      return;
+    }
+
+    if(data.access_token){
+      session = data;
+      localStorage.setItem('wguard_session', JSON.stringify(data));
+      updateAuthBtn();
+      document.getElementById('authModal').style.display = 'none';
+      alert('Welcome to W.Guard Books 🎉');
+    }else{
+      msg.textContent = 'Account created. Now Login.';
+      authMode = 'login';
+      document.getElementById('authTitle').textContent = 'Login';
+      document.getElementById('authSubmit').textContent = 'Login';
+      document.getElementById('authName').style.display = 'none';
+    }
+  }catch(e){
+    msg.textContent = 'Network error: ' + e.message;
+  }
+}
+
+updateAuthBtn();
 loadBooks();
 loadContest();
 loadPlans();
