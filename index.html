@@ -4,10 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>W.Guard Eduard</title>
+<link rel="icon" href="logo.jpg">
 <style>
 body{margin:0;font-family:Arial,sans-serif;background:#0b0f19;color:#fff}
-header{padding:28px 20px;text-align:center;background:#111827}
-h1{margin:0;color:#f5c542}
+header{padding:24px 20px;text-align:center;background:#111827;border-bottom:2px solid #f5c542}
+.logo{width:150px;height:150px;object-fit:cover;border-radius:50%;border:3px solid #f5c542}
+h1{margin:12px 0 4px;color:#f5c542;letter-spacing:1px}
+nav{margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+nav span{border:1px solid #374151;padding:7px 14px;border-radius:20px;color:#d1d5db;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;padding:20px;max-width:1100px;margin:auto}
 .card{background:#1f2937;border-radius:14px;padding:18px;min-height:150px;cursor:pointer}
 .card:hover{outline:2px solid #f5c542}
@@ -18,35 +22,30 @@ h1{margin:0;color:#f5c542}
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);padding:20px}
 .box{max-width:520px;margin:12vh auto;background:#1f2937;padding:28px;border-radius:16px;text-align:center}
 .box h2{color:#f5c542}
+footer{text-align:center;padding:24px;color:#9ca3af}
 </style>
 </head>
 <body>
-<header><h1>W.Guard Eduard</h1><p>Stories • Seasons • Episodes</p></header>
+<header>
+<img class="logo" src="logo.jpg" alt="W.Guard Eduard logo">
+<h1>W.Guard Eduard</h1>
+<p>Stories • Seasons • Episodes</p>
+<nav><span>Home</span><span>Books</span><span>Seasons</span><span>Premium</span><span>Login</span></nav>
+</header>
 <div id="msg">Loading books...</div>
 <div class="grid" id="books"></div>
-
 <div id="modal" onclick="if(event.target==this)closeModal()">
-<div class="box">
-<h2 id="mTitle"></h2>
-<p>🚧 Coming Soon</p>
+<div class="box"><h2 id="mTitle"></h2><p>🚧 Coming Soon</p>
 <p>Chapter 1 is in preparation. This story is still being refined.</p>
-<button class="btn" onclick="closeModal()">Close</button>
-</div>
-</div>
-
+<button class="btn" onclick="closeModal()">Close</button></div></div>
+<footer>W.Guard Eduard © 2026</footer>
 <script>
 const SUPABASE_URL="https://twmewtaecjaixolebpiy.supabase.co";
 const SUPABASE_KEY="sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV";
-function openModal(title){
-document.getElementById("mTitle").textContent=title;
-document.getElementById("modal").style.display="block";
-}
+function openModal(t){document.getElementById("mTitle").textContent=t;document.getElementById("modal").style.display="block";}
 function closeModal(){document.getElementById("modal").style.display="none";}
-fetch(SUPABASE_URL+"/rest/v1/books?select=*&status=eq.published&order=created_at.asc",{
-headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}
-})
-.then(r=>r.json())
-.then(data=>{
+fetch(SUPABASE_URL+"/rest/v1/books?select=*&status=eq.published&order=created_at.asc",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}})
+.then(r=>r.json()).then(data=>{
 document.getElementById("msg").textContent=data.length?data.length+" books found":"No published books yet";
 document.getElementById("books").innerHTML=data.map(b=>`
 <div class="card" onclick="openModal('${(b.title||"Untitled").replace(/'/g,"\\'")}')">
@@ -54,8 +53,7 @@ document.getElementById("books").innerHTML=data.map(b=>`
 <h3>${b.title||"Untitled"}</h3><p>${b.description||b.caption||"Coming soon."}</p>
 <small>${b.author_name||"W.Guard Eduard"}</small><br>
 <button class="btn">Coming Soon</button></div>`).join("");
-})
-.catch(e=>{document.getElementById("msg").textContent="Error loading books";});
+}).catch(e=>{document.getElementById("msg").textContent="Error loading books";});
 </script>
 </body>
 </html>
