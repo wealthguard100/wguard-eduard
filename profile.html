@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Profile - Wealth Guard</title>
+<style>
+body{margin:0;font-family:Arial;background:#07111f;color:#fff}
+.wrap{max-width:520px;margin:auto;padding:24px}
+.card{background:#0d1b2e;border:1px solid #1e3a5f;border-radius:18px;padding:24px}
+img{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#16283f;display:block;margin:auto}
+label{display:block;margin:16px 0 6px;color:#cbd5e1}
+input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #334155;background:#07111f;color:#fff}
+button{width:100%;padding:14px;margin-top:20px;border:0;border-radius:12px;background:#f5b301;font-weight:bold;cursor:pointer}
+a{color:#f5b301}.muted{color:#94a3b8;text-align:center}
+</style></head><body><div class="wrap">
+<p><a href="index.html">← Back to books</a></p>
+<div class="card"><h2 style="text-align:center">My Profile</h2>
+<img id="avatar" alt="Profile photo">
+<p class="muted" id="email"></p><p class="muted" id="role"></p>
+<label>Profile photo</label><input type="file" id="photo" accept="image/*">
+<label>Display name</label><input id="name" maxlength="60">
+<label>Bio</label><textarea id="bio" rows="4" maxlength="300" placeholder="Tell readers about yourself..."></textarea>
+<button id="save">Save Profile</button><p class="muted" id="msg"></p>
+</div></div>
+<script>
+const SUPABASE_URL='https://twmewtaecjaixolebpiy.supabase.co';
+const SUPABASE_KEY='sb_publishable_0kv0dZTbrR761MkHHqQkSg_mVxXSyJV';
+let session=null;try{session=JSON.parse(localStorage.getItem('wguard_session')||'null')}catch(e){}
+if(!session){location.href='index.html'}
+const headers={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'};
+let avatarUrl='';
+async function load(){
+ document.getElementById('email').textContent=session.user.email||'';
+ const r=await fetch(SUPABASE_URL+'/rest/v1/profiles?select=*&id=eq.'+session.user.id,{headers});
+ const d=await r.json();
+ if(!r.ok||!d.length){msg.textContent='Profile not found';return}
+ const p=d[0];name.value=p.display_name||'';bio.value=p.bio||'';
+ avatarUrl=p.avatar_url||'';if(avatarUrl)avatar.src=avatarUrl;
+ role.textContent='Role: '+(p.role||'reader');
+}
+photo.onchange=()=>{const f=photo.files[0];if(!f)return;
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');
+ const s=Math.min(256,img.width);c.width=s;c.height=s*img.height/img.width;
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ avatarUrl=c.toDataURL('image/jpeg',0.8);avatar.src=avatarUrl};
+ img.src=URL.createObjectURL(f)};
+save.onclick=async()=>{msg.textContent='Saving...';
+ const r=await fetch(SUPABASE_URL+'/rest/v1/profiles?id=eq.'+session.user.id,
+ {method:'PATCH',headers:{...headers,'Prefer':'return=representation'},
+ body:JSON.stringify({display_name:name.value.trim(),bio:bio.value.trim(),avatar_url:avatarUrl})});
+ const d=await r.json();
+ msg.textContent=r.ok?'✅ Profile saved':('Error: '+(d.message||r.status))};
+load();
+</script></body></html>
