@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Library - W.Guard Books</title>
+<style>
+body{margin:0;font-family:Arial;background:#0b0b0f;color:#fff}
+.wrap{max-width:1000px;margin:auto;padding:24px}
+a{color:#f5c542}.muted{color:#aaa}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px;margin-top:24px}
+.card{background:#17171f;border:1px solid #262633;border-radius:18px;overflow:hidden;cursor:pointer}
+.card:hover{border-color:#f5c542}
+.cover{height:260px;background:linear-gradient(160deg,#f5c542,#7a5410);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#111;font-size:25px;font-weight:900}
+.cover img{width:100%;height:100%;object-fit:cover}.cover.hasImg{padding:0}
+.info{padding:16px}.meta{color:#aaa;font-size:14px;line-height:1.5}
+.remove{width:100%;margin-top:12px;padding:10px;border:1px solid #f5c542;background:transparent;color:#f5c542;border-radius:20px;font-weight:900;cursor:pointer}
+</style></head><body><div class="wrap">
+<p><a href="index.html">← Back to books</a></p>
+<h1>🔖 My Library</h1><p class="muted">Books you saved to read later.</p>
+<div class="grid" id="grid">Loading...</div>
+</div>
+<script>
+const SUPABASE_URL='https://twmewtaecjaixolebpiy.supabase.co';
+const SUPABASE_KEY='sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV';
+let session=null;try{session=JSON.parse(localStorage.getItem('wguard_session')||'null')}catch(e){}
+if(!session||!session.user){location.href='index.html';}
+const headers={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'};
+const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function loadLibrary(){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/saved_books?select=id,book_id,books(*)&user_id=eq.'+session.user.id+'&order=created_at.desc',{headers});
+  const d=await r.json();const grid=document.getElementById('grid');
+  if(!r.ok){grid.innerHTML='Error: '+esc(d.message||r.status);return;}
+  const rows=d.filter(x=>x.books);
+  if(!rows.length){grid.innerHTML='<p class="muted">No saved books yet. Open a book and tap Save to Library 🔖</p>';return;}
+  grid.innerHTML=rows.map(x=>{const b=x.books;return `
+    <div class="card" onclick="location.href='index.html?book=${b.id}'">
+      <div class="cover ${b.cover_url?'hasImg':''}">${b.cover_url?`<img src="${esc(b.cover_url)}">`:esc(b.title)}</div>
+      <div class="info"><h3>${esc(b.title)}</h3>
+      <div class="meta">${esc(b.author_name||'W.Guard Writer')}</div>
+      <button class="remove" onclick="event.stopPropagation();removeBook('${x.id}')">Remove</button></div>
+    </div>`}).join('');
+}
+async function removeBook(id){
+  await fetch(SUPABASE_URL+'/rest/v1/saved_books?id=eq.'+id,{method:'DELETE',headers});
+  loadLibrary();
+}
+loadLibrary();
+</script></body></html>
