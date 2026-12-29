@@ -199,6 +199,7 @@ let session = JSON.parse(localStorage.getItem('wguard_session') || 'null');
 
 function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function slug(t){return t.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now();}
+function isOwner(book){return session && session.user && book && session.user.id===book.author_id;}
 
 async function api(path){
   const res = await fetch(SUPABASE_URL + '/rest/v1/' + path,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?session.access_token:SUPABASE_KEY)}});
@@ -294,7 +295,7 @@ async function openBook(id){
     const chapters = await api('chapters?select=*&book_id=eq.'+id+'&status=eq.published&order=chapter_number.asc');
     let html = book.cover_url ? `<img class="bookCover" src="${esc(book.cover_url)}">` : '';
     html+=`<h2>${esc(book.title)}</h2><p class="sub">By ${esc(book.author_name||'W.Guard Writer')}</p><p style="line-height:1.7">${esc(book.description||'')}</p>`;
-    if(session){
+    if(isOwner(book)){
       html += `<br><button class="btn2" onclick="pickChangeCover()">Change Cover 📸</button> `;
       html += book.book_type==='series'
         ? `<button class="btn" onclick="addEpisode('${book.id}')">New Episode +</button>`
@@ -306,7 +307,7 @@ async function openBook(id){
       if(!episodes.length) html+='<div class="chapter">No episodes yet.</div>';
       episodes.forEach(ep=>{
         html+=`<h3 class="episode">🎬 Episode ${ep.episode_number}: ${esc(ep.title)}</h3>`;
-        if(session) html+=`<button class="btn2" onclick="addChapter('${book.id}','${ep.id}')">New Chapter in this Episode +</button>`;
+        if(isOwner(book)) html+=`<button class="btn2" onclick="addChapter('${book.id}','${ep.id}')">New Chapter in this Episode +</button>`;
         const epsChapters = chapters.filter(ch=>ch.episode_id===ep.id);
         if(!epsChapters.length) html+='<div class="chapter">No chapters in this episode yet.</div>';
         epsChapters.forEach(ch=>{
@@ -491,6 +492,19 @@ async function insertRow(table,row){
   return data[0];
 }
 
+async function ensureProfile(){
+  await fetch(SUPABASE_URL+'/rest/v1/users',{
+    method:'POST',
+    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json','Prefer':'resolution=ignore-duplicates'},
+    body:JSON.stringify({
+      id:session.user.id,
+      full_name:session.user.email.split('@')[0],
+      username:session.user.email.split('@')[0]+'_'+session.user.id.slice(0,6),
+      email:session.user.email
+    })
+  }).catch(()=>{});
+}
+
 async function publishBook(){
   const msg=document.getElementById('writeMsg');
   const type=document.getElementById('wType').value;
@@ -501,11 +515,12 @@ async function publishBook(){
   msg.textContent='Publishing...';
   document.getElementById('publishBtn').disabled=true;
   try{
+    await ensureProfile();
     const coverFile=document.getElementById('wCover').files[0];
     let coverUrl=null;
     if(coverFile){msg.textContent='Uploading cover...'; coverUrl=await uploadCover(coverFile);}
     const book=await insertRow('books',{
-      title:title,author_name:author,book_type:type,cover_url:coverUrl,
+      title:title,author_name:author,author_id:session.user.id,book_type:type,cover_url:coverUrl,
       description:document.getElementById('wDesc').value.trim(),
       language:document.getElementById('wLang').value,
       is_premium:false,status:'published',total_chapters:1
