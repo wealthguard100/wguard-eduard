@@ -554,8 +554,8 @@ async function submitPayment(){
     await insertRow('payments',{
       user_id:session.user.id,
       plan_id:selectedPlan.id,
-      amount_rwf:selectedPlan.price_rwf,
-      method:document.getElementById('payMethod').value,
+     amount:selectedPlan.price_rwf,currency:'RWF',
+      provider:document.getElementById('payMethod').value,
       phone:phone,
       transaction_id:document.getElementById('payTx').value.trim()||null,
       status:'pending'
