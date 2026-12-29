@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W.Guard Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#07111f;color:#fff}
+header{padding:20px;background:#0b1b30;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;color:#f5c542}.wrap{max-width:1000px;margin:auto;padding:20px}
+.card{background:#10243d;border:1px solid #24466d;border-radius:16px;padding:18px;margin:14px 0}
+input,button,select{padding:12px;border-radius:10px;border:0;font-size:16px}
+input,select{width:100%;margin:7px 0;background:#fff;color:#111}
+button{cursor:pointer;font-weight:bold}.gold{background:#f5c542}.green{background:#22c55e;color:#fff}
+.red{background:#ef4444;color:#fff}.grey{background:#334155;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap}.muted{color:#b8c7da}.badge{padding:4px 10px;border-radius:20px;background:#334155}
+.pending{color:#facc15}.approved{color:#4ade80}.rejected{color:#f87171}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:#10243d;padding:16px;border-radius:14px}.stat b{font-size:28px;color:#f5c542}
+</style></head><body>
+<header><h1>👑 W.Guard Admin</h1><button class="grey" onclick="logout()">Logout</button></header>
+<div class="wrap">
+<div id="login" class="card" style="display:none">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button class="gold" onclick="login()">Login</button><p id="msg"></p>
+</div>
+<div id="panel" style="display:none">
+<div class="stats">
+<div class="stat">Pending<br><b id="sPending">0</b></div>
+<div class="stat">Approved<br><b id="sApproved">0</b></div>
+<div class="stat">Revenue RWF<br><b id="sRevenue">0</b></div>
+</div>
+<div class="card"><label>Filter</label>
+<select id="filter" onchange="render()">
+<option value="pending">Pending</option><option value="approved">Approved</option>
+<option value="rejected">Rejected</option><option value="all">All</option>
+</select><button class="gold" onclick="load()">Refresh</button></div>
+<div id="list"></div>
+</div></div>
+<script>
+let URL='',KEY='',session=null,payments=[],users={};
+async function config(){
+ const t=await (await fetch('./index.html')).text();
+ URL=t.match(/SUPABASE_URL\s*=\s*'([^']+)'/)[1];
+ KEY=t.match(/SUPABASE_KEY\s*=\s*'([^']+)'/)[1];
+}
+function headers(){return{apikey:KEY,Authorization:'Bearer '+(session?.access_token||KEY),'Content-Type':'application/json'}}
+async function api(path,opt={}){
+ const r=await fetch(URL+path,{...opt,headers:{...headers(),...(opt.headers||{})}});
+ const d=await r.json().catch(()=>null);
+ if(!r.ok)throw new Error(d?.message||d?.msg||'Request failed');
+ return d;
+}
+async function login(){
+ try{
+  session=await api('/auth/v1/token?grant_type=password',{method:'POST',
+  body:JSON.stringify({email:email.value.trim(),password:password.value})});
+  localStorage.setItem('wguard_session',JSON.stringify(session));start();
+ }catch(e){msg.textContent=e.message}
+}
+function logout(){localStorage.removeItem('wguard_session');location.reload()}
+async function start(){
+ try{
+  const admin=await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'});
+  if(!admin)throw new Error('This account is not admin');
+  loginBox(false);load();
+ }catch(e){loginBox(true);msg.textContent=e.message}
+}
+function loginBox(show){
+ document.getElementById('login').style.display=show?'block':'none';
+ document.getElementById('panel').style.display=show?'none':'block';
+}
+async function load(){
+ payments=await api('/rest/v1/payments?select=*&order=created_at.desc');
+ const u=await api('/rest/v1/users?select=id,full_name,email,is_premium,premium_until');
+ users={};u.forEach(x=>users[x.id]=x);render();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ sPending.textContent=payments.filter(p=>p.status==='pending').length;
+ sApproved.textContent=payments.filter(p=>p.status==='approved').length;
+ sRevenue.textContent=payments.filter(p=>p.status==='approved')
+ .reduce((a,p)=>a+Number(p.amount||0),0).toLocaleString();
+ const f=filter.value;
+ const rows=payments.filter(p=>f==='all'||p.status===f);
+ list.innerHTML=rows.length?rows.map(p=>{
+  const u=users[p.user_id]||{};
+  return `<div class="card">
+  <h3>${esc(u.full_name||'Unknown user')} <span class="badge ${p.status}">${p.status}</span></h3>
+  <p class="muted">${esc(u.email||p.user_id)}</p>
+  <p><b>${Number(p.amount).toLocaleString()} ${esc(p.currency)}</b> · ${esc(p.provider||'')}</p>
+  <p>Phone: ${esc(p.phone||'-')}<br>Transaction: ${esc(p.transaction_id||'-')}<br>
+  Date: ${new Date(p.created_at).toLocaleString()}</p>
+  ${p.status==='pending'?`<div class="row">
+  <button class="green" onclick="act('approve_payment','${p.id}')">Approve Premium</button>
+  <button class="red" onclick="act('reject_payment','${p.id}')">Reject</button></div>`:''}
+  </div>`}).join(''):'<div class="card">No payments here.</div>';
+}
+async function act(fn,id){
+ if(!confirm('Confirm this action?'))return;
+ try{await api('/rest/v1/rpc/'+fn,{method:'POST',body:JSON.stringify({p_payment_id:id})});
+ alert('Done');load()}catch(e){alert(e.message)}
+}
+(async()=>{
+ await config();
+ try{session=JSON.parse(localStorage.getItem('wguard_session'))}catch(e){}
+ if(session?.access_token)start();else loginBox(true);
+})();
+</script></body></html>
