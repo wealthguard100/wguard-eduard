@@ -50,6 +50,8 @@ h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;margin-bottom:24px}
 .input{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#1e1e28;color:#fff;margin:10px 0;font-size:16px}
 .check{display:flex;align-items:center;gap:10px;color:#f5c542;font-weight:bold;margin:14px 0;cursor:pointer}
 .check input{width:20px;height:20px}
+.payBox{background:#1e1e28;border:1px solid #f5c542;border-radius:16px;padding:20px;line-height:1.9;margin:16px 0}
+.payBox b{color:#f5c542;font-size:20px}
 .editorBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
 .wordcount{color:#aaa;text-align:right;font-size:14px}
 .readerTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
@@ -108,6 +110,29 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <p style="text-align:center;margin-top:18px;color:#aaa"><span id="authSwitchText">No account?</span>
 <a href="#" style="color:#f5c542;font-weight:bold" onclick="toggleAuth(event)" id="authSwitch">Sign Up</a></p>
 <p id="authMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
+</div>
+</div>
+
+<div class="modal" id="payModal">
+<div class="box" style="max-width:500px">
+<button class="close" onclick="document.getElementById('payModal').style.display='none'">✕</button>
+<h2>👑 Pay Premium</h2>
+<p class="sub" id="payPlanInfo"></p>
+<div class="payBox">
+Send money to:<br>
+MTN MoMo: <b>0795 431 925</b><br>
+Airtel Money: <b>0738 977 665</b><br>
+Name: <b>Eduard BYIRINGIRO</b>
+</div>
+<p style="color:#aaa;line-height:1.6">After paying, fill below. Premium opens after approval.</p>
+<select class="input" id="payMethod">
+<option value="mtn_momo">MTN MoMo</option>
+<option value="airtel_money">Airtel Money</option>
+</select>
+<input class="input" id="payPhone" type="tel" placeholder="Phone number you paid with *">
+<input class="input" id="payTx" placeholder="Transaction ID (from SMS)">
+<button class="btn" style="width:100%" id="paySubmit" onclick="submitPayment()">I Have Paid ✅</button>
+<p id="payMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
 </div>
 </div>
 
@@ -192,6 +217,8 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 const SUPABASE_URL = 'https://twmewtaecjaixolebpiy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV';
 let allBooks = [];
+let allPlans = [];
+let selectedPlan = null;
 let currentTab = 'full';
 let authMode = 'login';
 let editor = {mode:'chapter',bookId:null,episodeId:null};
@@ -250,11 +277,12 @@ async function api(path,retry=true){
 
 async function loadPremium(){
   hasPremium = false; premiumUntil = null;
-  if(!session) return;
-  try{
-    const data = await api('subscriptions?select=*&user_id=eq.'+session.user.id+'&status=eq.active&ends_at=gt.'+new Date().toISOString()+'&order=ends_at.desc&limit=1');
-    if(data.length){hasPremium = true; premiumUntil = data[0].ends_at;}
-  }catch(e){}
+  if(session){
+    try{
+      const data = await api('subscriptions?select=*&user_id=eq.'+session.user.id+'&status=eq.active&ends_at=gt.'+new Date().toISOString()+'&order=ends_at.desc&limit=1');
+      if(data.length){hasPremium = true; premiumUntil = data[0].ends_at;}
+    }catch(e){}
+  }
   const sub = document.getElementById('planSub');
   if(sub) sub.textContent = hasPremium ? '👑 Premium active until '+new Date(premiumUntil).toLocaleDateString() : 'Unlock every Premium chapter.';
 }
@@ -494,14 +522,48 @@ async function loadContest(){
 
 async function loadPlans(){
   try{
-    const data=await api('plans?select=*&is_active=eq.true&order=price_rwf.asc');
-    document.getElementById('planGrid').innerHTML=data.map((p,i)=>`
-      <div class="plan ${i===data.length-1?'popular':''}">
+    allPlans=await api('plans?select=*&is_active=eq.true&order=price_rwf.asc');
+    document.getElementById('planGrid').innerHTML=allPlans.map((p,i)=>`
+      <div class="plan ${i===allPlans.length-1?'popular':''}">
         <h3>${esc(p.name)}</h3><div class="price">${Number(p.price_rwf).toLocaleString()} RWF</div>
         <p class="meta">${p.duration_days} days of Premium</p><br>
-        <button class="btn" onclick="alert('Payment coming next: MTN MoMo and Airtel Money')">Choose Plan</button>
+        <button class="btn" onclick="choosePlan('${p.id}')">Choose Plan</button>
       </div>`).join('');
   }catch(e){document.getElementById('planGrid').innerHTML='Plans error: '+esc(e.message);}
+}
+
+function choosePlan(planId){
+  if(!session){alert('Please Login first, then pay');openAuth();return;}
+  if(hasPremium){alert('👑 Premium already active until '+new Date(premiumUntil).toLocaleDateString());return;}
+  selectedPlan=allPlans.find(p=>p.id===planId);
+  document.getElementById('payPlanInfo').textContent=
+    selectedPlan.name+' • '+Number(selectedPlan.price_rwf).toLocaleString()+' RWF • '+selectedPlan.duration_days+' days';
+  document.getElementById('payMsg').textContent='';
+  document.getElementById('payModal').style.display='block';
+}
+
+async function submitPayment(){
+  const msg=document.getElementById('payMsg');
+  const phone=document.getElementById('payPhone').value.trim();
+  if(!selectedPlan){msg.textContent='Choose a plan first';return;}
+  if(phone.replace(/\D/g,'').length<9){msg.textContent='Enter correct phone number';return;}
+  msg.textContent='Sending...';
+  document.getElementById('paySubmit').disabled=true;
+  try{
+    await ensureProfile();
+    await insertRow('payments',{
+      user_id:session.user.id,
+      plan_id:selectedPlan.id,
+      amount_rwf:selectedPlan.price_rwf,
+      method:document.getElementById('payMethod').value,
+      phone:phone,
+      transaction_id:document.getElementById('payTx').value.trim()||null,
+      status:'pending'
+    });
+    document.getElementById('payModal').style.display='none';
+    alert('Payment received ✅\nPremium will open after approval. Thank you!');
+  }catch(e){msg.textContent='Error: '+e.message;}
+  document.getElementById('paySubmit').disabled=false;
 }
 
 function updateAuthBtn(){document.getElementById('authBtn').textContent=session&&session.user?'👤 '+session.user.email.split('@')[0]+' | Logout':'Login';}
