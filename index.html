@@ -45,8 +45,11 @@ h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;margin-bottom:24px}
 .chapter{background:#1e1e28;padding:18px;border-radius:14px;margin:14px 0;line-height:1.7;white-space:pre-wrap}
 .chapterItem{background:#1e1e28;padding:18px;border-radius:14px;margin:12px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .chapterItem:hover{border:1px solid #f5c542}
+.chapterItem.locked{opacity:.75}
 .episode{color:#f5c542;margin:26px 0 4px}
 .input{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#1e1e28;color:#fff;margin:10px 0;font-size:16px}
+.check{display:flex;align-items:center;gap:10px;color:#f5c542;font-weight:bold;margin:14px 0;cursor:pointer}
+.check input{width:20px;height:20px}
 .editorBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
 .wordcount{color:#aaa;text-align:right;font-size:14px}
 .readerTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
@@ -89,7 +92,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 
 <section id="plans">
 <h2>👑 Premium Plans</h2>
-<p class="sub">Unlock every Premium chapter.</p>
+<p class="sub" id="planSub">Unlock every Premium chapter.</p>
 <div class="plans" id="planGrid">Loading plans...</div>
 </section>
 
@@ -146,6 +149,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <textarea class="input" id="eContent" rows="16" placeholder="Write your chapter here..."></textarea>
 <div class="wordcount"><span id="wordCount">0</span> words</div>
 <textarea class="input" id="eNote" rows="2" placeholder="Author's note (optional)"></textarea>
+<label class="check"><input type="checkbox" id="ePremium"> 👑 Premium chapter (locked for free readers)</label>
 <div class="editorBtns">
 <button class="btn" onclick="saveEditor(false)">Publish 🚀</button>
 <button class="btn2" onclick="saveEditor(true)">Save Draft</button>
@@ -195,11 +199,14 @@ let currentBook = null;
 let readerChapters = [];
 let readerIndex = 0;
 let readerFont = 18;
+let hasPremium = false;
+let premiumUntil = null;
 let session = JSON.parse(localStorage.getItem('wguard_session') || 'null');
 
 function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function slug(t){return t.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now();}
 function isOwner(book){return session && session.user && book && session.user.id===book.author_id;}
+function isLocked(ch,book){return ch.is_free===false && !hasPremium && !isOwner(book);}
 
 async function refreshSession(){
   if(!session || !session.refresh_token) return false;
@@ -239,6 +246,17 @@ async function api(path,retry=true){
     throw new Error(data.message||data.hint||'API error '+res.status);
   }
   return data;
+}
+
+async function loadPremium(){
+  hasPremium = false; premiumUntil = null;
+  if(!session) return;
+  try{
+    const data = await api('subscriptions?select=*&user_id=eq.'+session.user.id+'&status=eq.active&ends_at=gt.'+new Date().toISOString()+'&order=ends_at.desc&limit=1');
+    if(data.length){hasPremium = true; premiumUntil = data[0].ends_at;}
+  }catch(e){}
+  const sub = document.getElementById('planSub');
+  if(sub) sub.textContent = hasPremium ? '👑 Premium active until '+new Date(premiumUntil).toLocaleDateString() : 'Unlock every Premium chapter.';
 }
 
 async function uploadCover(file){
@@ -320,6 +338,12 @@ function renderBooks(){
 }
 document.getElementById('search').addEventListener('input',renderBooks);
 
+function chapterRow(ch,book,idx){
+  const locked = isLocked(ch,book);
+  const label = ch.is_free===false ? ' 👑' : '';
+  return `<div class="chapterItem ${locked?'locked':''}" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}${label}</span><span>${locked?'🔒':'▶'}</span></div>`;
+}
+
 async function openBook(id){
   const book = allBooks.find(b=>b.id===id);
   currentBook = book;
@@ -328,6 +352,7 @@ async function openBook(id){
   modal.style.display='block';
   content.innerHTML=`<h2>${esc(book.title)}</h2><p class="sub">Loading...</p>`;
   try{
+    await loadPremium();
     const chapters = await api('chapters?select=*&book_id=eq.'+id+'&status=eq.published&order=chapter_number.asc');
     let html = book.cover_url ? `<img class="bookCover" src="${esc(book.cover_url)}">` : '';
     html+=`<h2>${esc(book.title)}</h2><p class="sub">By ${esc(book.author_name||'W.Guard Writer')}</p><p style="line-height:1.7">${esc(book.description||'')}</p>`;
@@ -349,7 +374,7 @@ async function openBook(id){
         epsChapters.forEach(ch=>{
           const idx = readerChapters.length;
           readerChapters.push({...ch,episode_number:ep.episode_number,episode_title:ep.title});
-          html+=`<div class="chapterItem" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}</span><span>▶</span></div>`;
+          html+=chapterRow(ch,book,idx);
         });
       });
     }else{
@@ -357,7 +382,7 @@ async function openBook(id){
       chapters.forEach(ch=>{
         const idx = readerChapters.length;
         readerChapters.push(ch);
-        html+=`<div class="chapterItem" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}</span><span>▶</span></div>`;
+        html+=chapterRow(ch,book,idx);
       });
     }
     content.innerHTML=html;
@@ -365,6 +390,14 @@ async function openBook(id){
 }
 
 function openReader(idx){
+  const ch = readerChapters[idx];
+  if(ch && isLocked(ch,currentBook)){
+    if(confirm('🔒 Premium chapter. Go to Premium plans?')){
+      closeModal();
+      document.getElementById('plans').scrollIntoView();
+    }
+    return;
+  }
   readerIndex = idx;
   document.getElementById('readerModal').style.display='block';
   renderReader();
@@ -385,6 +418,7 @@ function renderReader(){
 function moveReader(step){
   const next = readerIndex + step;
   if(next<0 || next>=readerChapters.length) return;
+  if(isLocked(readerChapters[next],currentBook)){openReader(next);return;}
   readerIndex = next;
   renderReader();
 }
@@ -404,6 +438,7 @@ function openEditor(mode,bookId,episodeId){
   document.getElementById('eTitle').value='';
   document.getElementById('eContent').value='';
   document.getElementById('eNote').value='';
+  document.getElementById('ePremium').checked=false;
   document.getElementById('wordCount').textContent='0';
   document.getElementById('editorMsg').textContent='';
   document.getElementById('editorModal').style.display='block';
@@ -422,6 +457,7 @@ async function saveEditor(isDraft){
   const text=document.getElementById('eContent').value.trim();
   const note=document.getElementById('eNote').value.trim();
   const epTitle=document.getElementById('eEpisodeTitle').value.trim();
+  const isPremium=document.getElementById('ePremium').checked;
   if(editor.mode==='episode' && !epTitle){msg.textContent='Fill Episode title';return;}
   if(!title||!text){msg.textContent='Fill Chapter title and content';return;}
   msg.textContent=isDraft?'Saving draft...':'Publishing...';
@@ -438,7 +474,7 @@ async function saveEditor(isDraft){
     const existingCh=await api('chapters?select=chapter_number&book_id=eq.'+editor.bookId+(episodeId?'&episode_id=eq.'+episodeId:'')+'&order=chapter_number.desc&limit=1');
     const num=existingCh.length?existingCh[0].chapter_number+1:1;
     const fullText=note?text+'\n\n— Author note: '+note:text;
-    await insertRow('chapters',{book_id:editor.bookId,episode_id:episodeId,chapter_number:num,title:title,content:fullText,word_count:text.split(/\s+/).length,status:status});
+    await insertRow('chapters',{book_id:editor.bookId,episode_id:episodeId,chapter_number:num,title:title,content:fullText,word_count:text.split(/\s+/).length,status:status,is_free:!isPremium});
     document.getElementById('editorModal').style.display='none';
     alert(isDraft?'Draft saved 💾':'Published 🎉');
     loadBooks(); openBook(editor.bookId);
@@ -470,7 +506,7 @@ async function loadPlans(){
 
 function updateAuthBtn(){document.getElementById('authBtn').textContent=session&&session.user?'👤 '+session.user.email.split('@')[0]+' | Logout':'Login';}
 function openAuth(){
-  if(session){localStorage.removeItem('wguard_session');session=null;updateAuthBtn();alert('Logged out');loadBooks();return;}
+  if(session){localStorage.removeItem('wguard_session');session=null;hasPremium=false;updateAuthBtn();alert('Logged out');loadBooks();loadPremium();return;}
   document.getElementById('authModal').style.display='block';
 }
 function toggleAuth(e){
@@ -497,7 +533,7 @@ async function submitAuth(){
     if(!res.ok){msg.textContent=data.msg||data.message||data.error_description||'Error, try again';return;}
     if(data.access_token){
       session=data;localStorage.setItem('wguard_session',JSON.stringify(data));updateAuthBtn();
-      document.getElementById('authModal').style.display='none';alert('Welcome to W.Guard Books 🎉');loadBooks();
+      document.getElementById('authModal').style.display='none';alert('Welcome to W.Guard Books 🎉');loadPremium();loadBooks();
     }else{
       msg.textContent='Account created. Now Login.';authMode='login';
       document.getElementById('authTitle').textContent='Login';
@@ -573,7 +609,7 @@ async function publishBook(){
     await insertRow('chapters',{
       book_id:book.id,episode_id:episodeId,chapter_number:1,
       title:document.getElementById('wChapterTitle').value.trim()||'Chapter 1',
-      content:content,status:'published'
+      content:content,status:'published',is_free:true
     });
     msg.textContent='Published 🎉';
     document.getElementById('writeModal').style.display='none';
@@ -588,6 +624,7 @@ async function publishBook(){
   document.getElementById('search').value='';
   await ensureFreshSession();
   updateAuthBtn();
+  await loadPremium();
   loadBooks();
   loadContest();
   loadPlans();
