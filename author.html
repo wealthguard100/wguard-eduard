@@ -15,6 +15,9 @@ a{color:#f5c542}.muted{color:#aaa}
 .cover{height:260px;background:linear-gradient(160deg,#f5c542,#7a5410);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#111;font-size:25px;font-weight:900}
 .cover img{width:100%;height:100%;object-fit:cover}.cover.hasImg{padding:0}
 .info{padding:16px}.meta{color:#aaa;font-size:14px;line-height:1.5}
+.btn{background:#f5c542;color:#111;border:0;padding:13px 30px;border-radius:30px;font-weight:900;cursor:pointer;font-size:16px;margin-top:14px}
+.btn.following{background:transparent;color:#f5c542;border:2px solid #f5c542}
+.stats{color:#f5c542;font-weight:bold;margin-top:10px}
 </style></head><body><div class="wrap">
 <p><a href="index.html">← Back to books</a></p>
 <div class="profile" id="profileBox">Loading author...</div>
@@ -24,12 +27,40 @@ a{color:#f5c542}.muted{color:#aaa}
 <script>
 const SUPABASE_URL='https://twmewtaecjaixolebpiy.supabase.co';
 const SUPABASE_KEY='sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV';
-const headers={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+let session=JSON.parse(localStorage.getItem('wguard_session')||'null');
 const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const authorId=new URLSearchParams(location.search).get('id');
+let isFollowing=false,followerCount=0;
+function authHeaders(){return {'apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?session.access_token:SUPABASE_KEY),'Content-Type':'application/json'};}
+async function loadFollow(){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/follows?select=follower_id&following_id=eq.'+authorId,{headers:authHeaders()});
+  const d=await r.json();followerCount=Array.isArray(d)?d.length:0;
+  isFollowing=!!(session&&session.user&&Array.isArray(d)&&d.some(x=>x.follower_id===session.user.id));
+  const s=document.getElementById('followStats'),b=document.getElementById('followBtn');
+  if(s)s.textContent=followerCount+(followerCount===1?' follower':' followers');
+  if(b){
+    if(session&&session.user&&session.user.id===authorId){b.style.display='none';}
+    else{b.textContent=isFollowing?'✓ Following':'➕ Follow';b.classList.toggle('following',isFollowing);}
+  }
+}
+async function toggleFollow(){
+  if(!session||!session.user){alert('Login first to follow');location.href='index.html';return;}
+  const b=document.getElementById('followBtn');b.disabled=true;
+  try{
+    if(isFollowing){
+      const r=await fetch(SUPABASE_URL+'/rest/v1/follows?follower_id=eq.'+session.user.id+'&following_id=eq.'+authorId,{method:'DELETE',headers:authHeaders()});
+      if(!r.ok)throw new Error('Unfollow failed '+r.status);
+    }else{
+      const r=await fetch(SUPABASE_URL+'/rest/v1/follows',{method:'POST',headers:{...authHeaders(),'Prefer':'return=representation'},body:JSON.stringify({follower_id:session.user.id,following_id:authorId})});
+      if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||'Follow failed '+r.status);}
+    }
+    await loadFollow();
+  }catch(e){alert('Error: '+e.message);}
+  b.disabled=false;
+}
 async function loadAuthor(){
   if(!authorId){document.getElementById('profileBox').textContent='Author not found';return;}
-  const r=await fetch(SUPABASE_URL+'/rest/v1/profiles?select=display_name,bio,avatar_url,role&id=eq.'+authorId,{headers});
+  const r=await fetch(SUPABASE_URL+'/rest/v1/profiles?select=display_name,bio,avatar_url,role&id=eq.'+authorId,{headers:authHeaders()});
   const d=await r.json();const p=d[0];
   if(!p){document.getElementById('profileBox').textContent='Author not found';}
   else{
@@ -38,9 +69,12 @@ async function loadAuthor(){
       <div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc((p.display_name||'A')[0].toUpperCase())}</div>
       <h1>${esc(p.display_name||'W.Guard Writer')}</h1>
       <p class="muted">${esc(p.role||'writer')}</p>
-      <p>${esc(p.bio||'No bio yet.')}</p>`;
+      <p>${esc(p.bio||'No bio yet.')}</p>
+      <div class="stats" id="followStats">0 followers</div>
+      <button class="btn" id="followBtn" onclick="toggleFollow()">➕ Follow</button>`;
+    loadFollow();
   }
-  const r2=await fetch(SUPABASE_URL+'/rest/v1/books?select=*&author_id=eq.'+authorId+'&status=eq.published&order=created_at.desc',{headers});
+  const r2=await fetch(SUPABASE_URL+'/rest/v1/books?select=*&author_id=eq.'+authorId+'&status=eq.published&order=created_at.desc',{headers:authHeaders()});
   const books=await r2.json();const grid=document.getElementById('grid');
   if(!r2.ok||!books.length){grid.innerHTML='<p class="muted">No published books yet.</p>';return;}
   grid.innerHTML=books.map(b=>`
