@@ -394,6 +394,7 @@ async function openBook(id){
     const chapters = await api('chapters?select=*&book_id=eq.'+id+'&status=eq.published&order=chapter_number.asc');
     let html = book.cover_url ? `<img class="bookCover" src="${esc(book.cover_url)}">` : '';
     html+=`<h2>${esc(book.title)}</h2><p class="sub">By ${esc(book.author_name||'W.Guard Writer')}</p><p style="line-height:1.7">${esc(book.description||'')}</p>`;
+        if(session) html+=`<br><button class="btn2" onclick="saveBook('${book.id}')">🔖 Save to Library</button> `;
     if(isOwner(book)){
       html += `<br><button class="btn2" onclick="pickChangeCover()">Change Cover 📸</button> `;
       html += book.book_type==='series'
