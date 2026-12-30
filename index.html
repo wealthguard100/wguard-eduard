@@ -352,8 +352,14 @@ function renderBooks(){
 document.getElementById('search').addEventListener('input',renderBooks);
 function chapterRow(ch,book,idx){
   const locked=isLocked(ch,book);
-  const ownerBtns=isOwner(book)?`<span style="display:flex;gap:6px"><button class="btn2" style="padding:6px 12px" onclick="event.stopPropagation();editChapter(${idx})">✏️</button><button class="btn2" style="padding:6px 12px" onclick="event.stopPropagation();deleteChapter(${idx})">🗑️</button></span>`:'';
+  const ownerBtns=isOwner(book)?`<button class="btn2" style="padding:8px 16px;font-size:20px" onclick="event.stopPropagation();chapterMenu(${idx})">⋮</button>`:'';
   return `<div class="chapterItem ${locked?'locked':''}" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}${ch.is_free===false?' 👑':''}</span>${ownerBtns}<span>${locked?'🔒':'▶'}</span></div>`;
+}
+function chapterMenu(idx){
+  const ch=readerChapters[idx];
+  const choice=prompt('Chapter '+ch.chapter_number+': '+ch.title+'\n\n1 = ✏️ Edit\n2 = 🗑️ Delete\n\nType 1 or 2');
+  if(choice==='1')editChapter(idx);
+  else if(choice==='2')deleteChapter(idx);
 }
 async function openBook(id){
   const book=allBooks.find(b=>b.id===id);currentBook=book;
