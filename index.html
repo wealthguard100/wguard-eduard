@@ -759,9 +759,10 @@ async function publishBook(){
   await ensureFreshSession();
   await loadMyProfile();
   await loadPremium();
-   await loadBooks();
-  const bookId=new URLSearchParams(location.search).get('book');
-  if(bookId && allBooks.some(b=>b.id===bookId)) openBook(bookId);
+  loadBooks().then(()=>{
+    const bookId=new URLSearchParams(location.search).get('book');
+    if(bookId && allBooks.some(b=>b.id===bookId)) openBook(bookId);
+  });
   loadContest();
   loadPlans();
 })();
