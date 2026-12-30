@@ -428,6 +428,16 @@ async function openBook(id){
   }catch(e){content.innerHTML+='<p>Error: '+esc(e.message)+'</p>';}
 }
 
+  async function saveBook(bookId){
+  const r=await fetch(SUPABASE_URL+'/rest/v1/saved_books',{
+    method:'POST',
+    headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json','Prefer':'resolution=ignore-duplicates,return=representation'},
+    body:JSON.stringify({user_id:session.user.id,book_id:bookId})
+  });
+  const d=await r.json().catch(()=>[]);
+  if(!r.ok){alert('Error: '+(d.message||r.status));return;}
+  alert(d.length?'Saved to My Library 🔖':'Already in your Library 🔖');
+}
 function openReader(idx){
   const ch = readerChapters[idx];
   if(ch && isLocked(ch,currentBook)){
