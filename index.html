@@ -370,7 +370,7 @@ function renderBooks(){
       <div class="info">
         <span class="badge">${book.book_type==='series'?'🎬 SERIES':(book.is_premium?'👑 PREMIUM':'FREE')}</span>
         <h3>${esc(book.title)}</h3>
-        <div class="meta">${esc(book.author_name||'W.Guard Writer')}<br>${book.book_type==='series'?(book.episodes?.[0]?.count||0)+' episodes • ':''}${book.chapters?.[0]?.count||0} chapters • ${esc(book.language||'rw')}</div>
+        <div class="meta">${esc(<div class="author" onclick="event.stopPropagation();location.href='author.html?id=${book.author_id}'">${esc(book.author_name||'W.Guard Writer')}</div>)}<br>${book.book_type==='series'?(book.episodes?.[0]?.count||0)+' episodes • ':''}${book.chapters?.[0]?.count||0} chapters • ${esc(book.language||'rw')}</div>
       </div>
     </div>`).join('');
 }
