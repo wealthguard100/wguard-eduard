@@ -65,7 +65,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 .notif{background:#1e1e28;padding:16px;border-radius:14px;margin:10px 0;cursor:pointer;line-height:1.6}
 .notif.unread{border:1px solid #f5c542}
 @media(max-width:650px){.hero h1{font-size:38px}nav{display:none}.logo{font-size:22px}.profileBtn{max-width:130px}}
-  @media(max-width:650px){
+@media(max-width:650px){
   header{gap:8px;padding:0 10px}
   header>*{min-width:0}
   .logo{font-size:17px;white-space:nowrap}
@@ -187,7 +187,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 const SUPABASE_URL='https://twmewtaecjaixolebpiy.supabase.co';
 const SUPABASE_KEY='sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV';
 let allBooks=[],allPlans=[],selectedPlan=null,currentTab='full',authMode='login';
-let editor={mode:'chapter',bookId:null,episodeId:null};
+let editor={mode:'chapter',bookId:null,episodeId:null,chapterId:null};
 let currentBook=null,readerChapters=[],readerIndex=0,readerFont=18;
 let hasPremium=false,premiumUntil=null,myProfile=null,liked=false,likeCount=0;
 let session=JSON.parse(localStorage.getItem('wguard_session')||'null');
@@ -352,7 +352,8 @@ function renderBooks(){
 document.getElementById('search').addEventListener('input',renderBooks);
 function chapterRow(ch,book,idx){
   const locked=isLocked(ch,book);
-  return `<div class="chapterItem ${locked?'locked':''}" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}${ch.is_free===false?' 👑':''}</span><span>${locked?'🔒':'▶'}</span></div>`;
+  const ownerBtns=isOwner(book)?`<span style="display:flex;gap:6px"><button class="btn2" style="padding:6px 12px" onclick="event.stopPropagation();editChapter(${idx})">✏️</button><button class="btn2" style="padding:6px 12px" onclick="event.stopPropagation();deleteChapter(${idx})">🗑️</button></span>`:'';
+  return `<div class="chapterItem ${locked?'locked':''}" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}${ch.is_free===false?' 👑':''}</span>${ownerBtns}<span>${locked?'🔒':'▶'}</span></div>`;
 }
 async function openBook(id){
   const book=allBooks.find(b=>b.id===id);currentBook=book;
@@ -422,7 +423,7 @@ function moveReader(step){
 function changeFont(step){readerFont=Math.min(30,Math.max(14,readerFont+step));renderReader();}
 function closeReader(){document.getElementById('readerModal').style.display='none';}
 function openEditor(mode,bookId,episodeId){
-  editor={mode:mode,bookId:bookId,episodeId:episodeId||null};
+  editor={mode:mode,bookId:bookId,episodeId:episodeId||null,chapterId:null};
   const book=allBooks.find(b=>b.id===bookId);
   document.getElementById('editorHeading').textContent=mode==='episode'?'🎬 Create a new episode':'✍️ Create Chapter';
   document.getElementById('editorSub').textContent=book?book.title:'';
@@ -435,6 +436,30 @@ function openEditor(mode,bookId,episodeId){
 }
 function addChapter(bookId,episodeId){openEditor('chapter',bookId,episodeId);}
 function addEpisode(bookId){openEditor('episode',bookId,null);}
+function editChapter(idx){
+  const ch=readerChapters[idx];if(!ch)return;
+  editor={mode:'edit',bookId:currentBook.id,episodeId:ch.episode_id||null,chapterId:ch.id};
+  document.getElementById('editorHeading').textContent='✏️ Edit Chapter '+ch.chapter_number;
+  document.getElementById('editorSub').textContent=currentBook.title;
+  document.getElementById('eEpisodeTitle').style.display='none';
+  document.getElementById('eTitle').value=ch.title||'';
+  document.getElementById('eContent').value=ch.content||'';
+  document.getElementById('eNote').value='';
+  document.getElementById('ePremium').checked=ch.is_free===false;
+  document.getElementById('wordCount').textContent=(ch.content||'').trim()?(ch.content||'').trim().split(/\s+/).length:0;
+  document.getElementById('editorMsg').textContent='';
+  document.getElementById('editorModal').style.display='block';
+}
+async function deleteChapter(idx){
+  const ch=readerChapters[idx];if(!ch)return;
+  if(!confirm('Delete Chapter '+ch.chapter_number+': '+ch.title+'?\nThis cannot be undone.'))return;
+  try{
+    const data=await writeApi('chapters?id=eq.'+ch.id,'DELETE');
+    if(!data.length)throw new Error('No permission to delete');
+    alert('Chapter deleted 🗑️');
+    loadBooks();openBook(currentBook.id);
+  }catch(e){alert('Error: '+e.message);}
+}
 document.getElementById('eContent').addEventListener('input',e=>{
   document.getElementById('wordCount').textContent=e.target.value.trim()?e.target.value.trim().split(/\s+/).length:0;
 });
@@ -450,7 +475,16 @@ async function saveEditor(isDraft){
   msg.textContent=isDraft?'Saving draft...':'Publishing...';
   try{
     await ensureFreshSession();
-    let episodeId=editor.episodeId;const status=isDraft?'draft':'published';
+    const status=isDraft?'draft':'published';
+    const fullText=note?text+'\n\n— Author note: '+note:text;
+    if(editor.mode==='edit'){
+      const data=await writeApi('chapters?id=eq.'+editor.chapterId,'PATCH',{title:title,content:fullText,word_count:text.split(/\s+/).length,status:status,is_free:!isPremium});
+      if(!data.length)throw new Error('No permission to edit');
+      document.getElementById('editorModal').style.display='none';
+      alert(isDraft?'Draft saved 💾':'Chapter updated ✏️🎉');
+      loadBooks();openBook(editor.bookId);return;
+    }
+    let episodeId=editor.episodeId;
     if(editor.mode==='episode'){
       const existing=await api('episodes?select=episode_number&book_id=eq.'+editor.bookId+'&order=episode_number.desc&limit=1');
       const epNum=existing.length?existing[0].episode_number+1:1;
@@ -459,7 +493,6 @@ async function saveEditor(isDraft){
     }
     const existingCh=await api('chapters?select=chapter_number&book_id=eq.'+editor.bookId+(episodeId?'&episode_id=eq.'+episodeId:'')+'&order=chapter_number.desc&limit=1');
     const num=existingCh.length?existingCh[0].chapter_number+1:1;
-    const fullText=note?text+'\n\n— Author note: '+note:text;
     await insertRow('chapters',{book_id:editor.bookId,episode_id:episodeId,chapter_number:num,title:title,content:fullText,word_count:text.split(/\s+/).length,status:status,is_free:!isPremium});
     document.getElementById('editorModal').style.display='none';
     alert(isDraft?'Draft saved 💾':'Published 🎉');
