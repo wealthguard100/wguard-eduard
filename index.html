@@ -583,10 +583,16 @@ async function publishBook(){
 </section>
 <script>
 async function ask(){
-let q=document.getElementById('q').value; if(!q)return;
-chat.innerHTML+=`<p><b>You:</b> ${q}</p><p id="a">Thinking...</p>`;
- let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,mode:mode})});
-let d=await r.json(); document.getElementById('a').innerHTML='<b>EDguard AI:</b> '+d.reply;
+let input=document.getElementById('q');
+let q=input.value.trim(); if(!q)return;
+input.value='';
+let id='a'+Date.now();
+chat.innerHTML+=`<p><b>You:</b> ${q}</p><p id="${id}">Thinking...</p>`;
+try{
+let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,mode:mode.toLowerCase()})});
+let d=await r.json();
+document.getElementById(id).innerHTML='<b>EDguard AI:</b> '+(d.reply||'No reply');
+}catch(e){
+document.getElementById(id).textContent='Connection error. Try again.';
 }
-</script>
-</body></html>
+}
