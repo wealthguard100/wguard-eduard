@@ -65,12 +65,13 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 .notif{background:#1e1e28;padding:16px;border-radius:14px;margin:10px 0;cursor:pointer;line-height:1.6}
 .notif.unread{border:1px solid #f5c542}
 #modal{z-index:50}#readerModal{z-index:60}
-<div class="modal" id="editorModal" style="z-index:9999">
+#editorModal{z-index:9999}
 #authModal,#payModal,#notifModal{z-index:10000}
 @media(max-width:650px){.hero h1{font-size:38px}nav{display:none}.logo{font-size:17px;white-space:nowrap}.profileBtn{max-width:90px}header{gap:8px;padding:10px}header>*{min-width:0}}
 .cover img,.coverPreview{object-fit:contain;background:#111}
-.bookCover{width:100%;max-width:560px;height:auto;aspect-ratio:16/9;object-fit:cover;background:#111}</style>
-  .episodeCover{width:100%;max-width:560px;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:10px 0;background:#111;display:block}
+.bookCover{width:100%;max-width:560px;height:auto;aspect-ratio:16/9;object-fit:cover;background:#111}
+.episodeCover{width:100%;max-width:560px;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:10px 0;background:#111;display:block}
+</style>
 </head>
 <body>
 <header>
@@ -154,6 +155,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <button class="close" onclick="document.getElementById('editorModal').style.display='none'">✕</button>
 <h2 id="editorHeading">✍️ Create Chapter</h2><p class="sub" id="editorSub"></p>
 <input class="input" id="eEpisodeTitle" placeholder="Episode title *" style="display:none">
+<div id="eEpisodeCoverWrap" style="display:none"><label style="color:#aaa">🎬 Episode cover picture</label><input class="input" id="eEpisodeCover" type="file" accept="image/*"></div>
 <input class="input" id="eTitle" placeholder="Chapter title *">
 <textarea class="input" id="eContent" rows="16" placeholder="Write your chapter here..."></textarea>
 <div class="wordcount"><span id="wordCount">0</span> words</div>
@@ -177,7 +179,8 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 </div></div>
 
 <input type="file" id="changeCoverInput" accept="image/*" style="display:none" onchange="uploadChangeCover(event)">
-<footer>W.Guard Books © 2026 v100. Built for Rwandan writers and readers.</footer>
+<input type="file" id="changeEpisodeCoverInput" accept="image/*" style="display:none" onchange="uploadEpisodeCover(event)">
+<footer>W.Guard Books © 2026 v101. Built for Rwandan writers and readers.</footer>
 <div class="modal" id="modal" style="z-index:50"><div class="box"><button class="close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
 
 <script>
@@ -319,6 +322,19 @@ async function uploadChangeCover(e){
   }catch(err){alert('Error: '+err.message);}
   e.target.value='';
 }
+let changeEpisodeId=null;
+function pickEpisodeCover(id){changeEpisodeId=id;document.getElementById('changeEpisodeCoverInput').click();}
+async function uploadEpisodeCover(e){
+  const file=e.target.files[0];if(!file||!changeEpisodeId)return;
+  try{
+    alert('Uploading episode cover...');
+    const url=await uploadCover(file);
+    const data=await writeApi('episodes?id=eq.'+changeEpisodeId,'PATCH',{cover_url:url});
+    if(!data.length)throw new Error('No permission: only series writer can change episode cover');
+    alert('Episode cover updated 🎬🎉');openBook(currentBook.id);
+  }catch(err){alert('Error: '+err.message);}
+  e.target.value='';
+}
 async function loadBooks(){
   try{
     allBooks=await api('books?select=*,chapters(count),episodes(count)&status=eq.published&chapters.status=eq.published&episodes.status=eq.published&order=created_at.desc');
@@ -379,7 +395,8 @@ async function openBook(id){
       if(!episodes.length)html+='<div class="chapter">No episodes yet.</div>';
       episodes.forEach(ep=>{
         html+=`<h3 class="episode">🎬 Episode ${ep.episode_number}: ${esc(ep.title)}</h3>`;
-        if(isOwner(book))html+=`<button class="btn2" onclick="addChapter('${book.id}','${ep.id}')">New Chapter in this Episode +</button>`;
+        if(ep.cover_url)html+=`<img class="episodeCover" src="${esc(ep.cover_url)}">`;
+        if(isOwner(book))html+=`<button class="btn2" onclick="addChapter('${book.id}','${ep.id}')">New Chapter in this Episode +</button> <button class="btn2" onclick="pickEpisodeCover('${ep.id}')">📸 Episode Cover</button>`;
         const epsChapters=chapters.filter(ch=>ch.episode_id===ep.id);
         if(!epsChapters.length)html+='<div class="chapter">No chapters in this episode yet.</div>';
         epsChapters.forEach(ch=>{const idx=readerChapters.length;readerChapters.push({...ch,episode_number:ep.episode_number,episode_title:ep.title});html+=chapterRow(ch,book,idx);});
@@ -431,6 +448,8 @@ function openEditor(mode,bookId,episodeId){
   document.getElementById('editorHeading').textContent=mode==='episode'?'🎬 Create a new episode':'✍️ Create Chapter';
   document.getElementById('editorSub').textContent=book?book.title:'';
   document.getElementById('eEpisodeTitle').style.display=mode==='episode'?'block':'none';
+  document.getElementById('eEpisodeCoverWrap').style.display=mode==='episode'?'block':'none';
+  document.getElementById('eEpisodeCover').value='';
   document.getElementById('eEpisodeTitle').value='';document.getElementById('eTitle').value='';
   document.getElementById('eContent').value='';document.getElementById('eNote').value='';
   document.getElementById('ePremium').checked=false;document.getElementById('wordCount').textContent='0';
@@ -446,6 +465,7 @@ function editChapter(idx){
   document.getElementById('editorHeading').textContent='✏️ Edit Chapter '+ch.chapter_number;
   document.getElementById('editorSub').textContent=currentBook.title;
   document.getElementById('eEpisodeTitle').style.display='none';
+  document.getElementById('eEpisodeCoverWrap').style.display='none';
   document.getElementById('eTitle').value=ch.title||'';
   document.getElementById('eContent').value=ch.content||'';
   document.getElementById('eNote').value='';
@@ -493,7 +513,10 @@ async function saveEditor(isDraft){
     if(editor.mode==='episode'){
       const existing=await api('episodes?select=episode_number&book_id=eq.'+editor.bookId+'&order=episode_number.desc&limit=1');
       const epNum=existing.length?existing[0].episode_number+1:1;
-      const ep=await insertRow('episodes',{book_id:editor.bookId,episode_number:epNum,title:epTitle,slug:slug(epTitle),content:'',status:status});
+      let epCoverUrl=null;
+      const epCoverFile=document.getElementById('eEpisodeCover').files[0];
+      if(epCoverFile){msg.textContent='Uploading episode cover...';epCoverUrl=await uploadCover(epCoverFile);}
+      const ep=await insertRow('episodes',{book_id:editor.bookId,episode_number:epNum,title:epTitle,slug:slug(epTitle),content:'',status:status,cover_url:epCoverUrl});
       episodeId=ep.id;
     }
     const existingCh=await api('chapters?select=chapter_number&book_id=eq.'+editor.bookId+(episodeId?'&episode_id=eq.'+episodeId:'')+'&order=chapter_number.desc&limit=1');
@@ -637,7 +660,7 @@ async function publishBook(){
     let episodeId=null;
     if(type==='series'){
       const epTitle=document.getElementById('wEpisodeTitle').value.trim()||'Episode 1';
-      const ep=await insertRow('episodes',{book_id:book.id,episode_number:1,title:epTitle,slug:slug(epTitle),content:'',status:'published'});
+      const ep=await insertRow('episodes',{book_id:book.id,episode_number:1,title:epTitle,slug:slug(epTitle),content:'',status:'published',cover_url:coverUrl});
       episodeId=ep.id;
     }
     await insertRow('chapters',{book_id:book.id,episode_id:episodeId,chapter_number:1,title:document.getElementById('wChapterTitle').value.trim()||'Chapter 1',content:content,status:'published',is_free:true});
