@@ -1,715 +1,533 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="rw">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>W.Guard Books | Read. Write. Win.</title>
-<link rel="icon" href="logo.jpg">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W.Guard Empire | Soma. Andika. Tsinda.</title>
+<meta name="description" content="W.Guard Books: soma ibitabo na series by'Abanyarwanda, andika inkuru yawe, tsinda ibihembo. Read, write and win.">
+<meta property="og:title" content="W.Guard Empire"><meta property="og:description" content="Soma. Andika. Tsinda.">
+<meta property="og:image" content="logo.jpg"><meta name="theme-color" content="#0b0b0f">
+<link rel="icon" href="logo.jpg"><link rel="manifest" href="manifest.webmanifest">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#0b0b0f;color:#fff}
-header{position:sticky;top:0;background:#111118;padding:14px 5%;display:flex;justify-content:space-between;align-items:center;z-index:10;border-bottom:1px solid #222;gap:10px}
-.logo{font-size:28px;font-weight:900;display:flex;align-items:center;gap:12px}
-.logo span{color:#f5c542}.logo img{height:48px;width:48px;object-fit:contain;border-radius:12px}
-nav a{color:#ddd;text-decoration:none;margin-left:20px;font-weight:bold}
-.hero{padding:70px 5%;text-align:center;background:radial-gradient(circle at top,#3a2d05,#0b0b0f 65%)}
-.hero h1{font-size:52px;line-height:1.1}.hero h1 span{color:#f5c542}
-.hero p{color:#ccc;margin:18px auto;max-width:650px;font-size:18px}
-.btn{background:#f5c542;color:#111;border:0;padding:14px 26px;border-radius:30px;font-weight:900;cursor:pointer}
-.btn2{background:transparent;color:#f5c542;border:2px solid #f5c542;padding:12px 24px;border-radius:30px;font-weight:900;cursor:pointer}
-.btn2.active{background:#f5c542;color:#111}.btn:disabled,.btn2:disabled{opacity:.35;cursor:not-allowed}
-section{padding:45px 5%}h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;margin-bottom:24px}
-.search{width:100%;max-width:600px;padding:15px 20px;border-radius:30px;border:1px solid #333;background:#17171f;color:#fff;font-size:16px;margin-bottom:25px}
-.tabs{display:flex;gap:12px;margin-bottom:22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
-.card{background:#17171f;border:1px solid #262633;border-radius:18px;overflow:hidden;cursor:pointer;transition:.25s}
-.card:hover{transform:translateY(-6px);border-color:#f5c542}
-.cover{height:260px;background:linear-gradient(160deg,#f5c542,#7a5410);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#111;font-size:25px;font-weight:900}
-.cover img{width:100%;height:100%;object-fit:contain;background:#111}.cover.hasImg{padding:0}
-.info{padding:16px}.info h3{font-size:18px;margin-bottom:7px}.meta{color:#aaa;font-size:14px;line-height:1.5}
-.badge{display:inline-block;background:#f5c542;color:#111;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:900;margin-bottom:9px}
-.contest{background:linear-gradient(135deg,#f5c542,#b97d0a);color:#111;border-radius:24px;padding:35px;text-align:center}
-.contest h2{font-size:38px}.prize{font-size:46px;font-weight:900;margin:12px}
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
-.plan{background:#17171f;border:1px solid #333;border-radius:20px;padding:28px;text-align:center}
-.plan.popular{border:2px solid #f5c542}.price{font-size:36px;font-weight:900;color:#f5c542;margin:15px}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;overflow:auto;padding:25px}
-.box{background:#15151d;max-width:800px;margin:auto;border-radius:22px;padding:30px;border:1px solid #333}
-.close{float:right;background:#f5c542;border:0;width:38px;height:38px;border-radius:50%;font-weight:900;cursor:pointer}
-.chapter{background:#1e1e28;padding:18px;border-radius:14px;margin:14px 0;line-height:1.7;white-space:pre-wrap}
-.chapterItem{background:#1e1e28;padding:18px;border-radius:14px;margin:12px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.chapterItem:hover{border:1px solid #f5c542}.chapterItem.locked{opacity:.75}.episode{color:#f5c542;margin:26px 0 4px}
-.input{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#1e1e28;color:#fff;margin:10px 0;font-size:16px}
-.check{display:flex;align-items:center;gap:10px;color:#f5c542;font-weight:bold;margin:14px 0;cursor:pointer}.check input{width:20px;height:20px}
-.payBox{background:#1e1e28;border:1px solid #f5c542;border-radius:16px;padding:20px;line-height:1.9;margin:16px 0}.payBox b{color:#f5c542;font-size:20px}
-.editorBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}.wordcount{color:#aaa;text-align:right;font-size:14px}
-.readerTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.readerText{line-height:1.9;white-space:pre-wrap;font-size:18px;padding:10px 0 25px}
-.readerNav{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
-.coverPreview{width:150px;height:210px;object-fit:contain;background:#111;border-radius:14px;display:none;margin:10px 0}
-.bookCover{width:170px;height:240px;object-fit:contain;background:#111;border-radius:16px;margin-bottom:16px}
-footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
-.profileWrap{position:relative}
-.profileBtn{display:flex;align-items:center;gap:9px;background:#17171f;color:#fff;border:1px solid #f5c542;padding:7px 14px 7px 7px;border-radius:30px;font-weight:900;cursor:pointer;max-width:190px}
-.profileBtn img,.avatarInit{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#f5c542;color:#111;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
-.profileBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.profileMenu{display:none;position:absolute;right:0;top:52px;background:#17171f;border:1px solid #333;border-radius:16px;min-width:210px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:99}
-.profileMenu.open{display:block}
-.profileMenu a,.profileMenu button{display:block;width:100%;box-sizing:border-box;text-align:left;background:none;border:0;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px}
-.profileMenu a:hover,.profileMenu button:hover{background:#262633}
-.profileMenu .email{color:#888;font-size:12px;padding:8px 12px;word-break:break-all}
-.bell{position:relative;background:#17171f;border:1px solid #f5c542;color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer;flex:none}
-.bellCount{position:absolute;top:-6px;right:-6px;background:red;color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:10px;display:none;align-items:center;justify-content:center;padding:0 5px}
-.comment{background:#1e1e28;padding:14px;border-radius:14px;margin:10px 0;line-height:1.6}
-.comment b{color:#f5c542}.comment small{color:#888}
-.notif{background:#1e1e28;padding:16px;border-radius:14px;margin:10px 0;cursor:pointer;line-height:1.6}
-.notif.unread{border:1px solid #f5c542}
-#modal{z-index:50}#readerModal{z-index:60}
-#editorModal{z-index:9999}
-#authModal,#payModal,#notifModal{z-index:10000}
-@media(max-width:650px){.hero h1{font-size:38px}nav{display:none}.logo{font-size:17px;white-space:nowrap}.profileBtn{max-width:90px}header{gap:8px;padding:10px}header>*{min-width:0}}
-.cover img,.coverPreview{object-fit:contain;background:#111}
-.bookCover{width:100%;max-width:560px;height:auto;aspect-ratio:16/9;object-fit:cover;background:#111}
-.episodeCover{width:100%;max-width:560px;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:10px 0;background:#111;display:block}
-</style>
-</head>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}body{background:#0b0b0f;color:#fff;padding-bottom:70px}
+a{color:#f5c542;text-decoration:none}button{cursor:pointer}
+header{position:sticky;top:0;z-index:40;background:rgba(11,11,15,.94);backdrop-filter:blur(10px);padding:10px 4%;display:flex;align-items:center;gap:10px;border-bottom:1px solid #262633}
+.logo{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:900;white-space:nowrap}.logo img{width:42px;height:42px;border-radius:11px;object-fit:contain}.logo span{color:#f5c542}
+nav{display:flex;gap:18px;margin-left:12px}nav a{color:#ddd;font-weight:bold}
+.searchBtn{flex:1;max-width:430px;margin-left:auto;background:#17171f;color:#aaa;border:1px solid #333;border-radius:30px;padding:11px 16px;text-align:left}
+.btn{background:#f5c542;color:#111;border:0;padding:12px 22px;border-radius:30px;font-weight:900}.btn2{background:transparent;color:#f5c542;border:2px solid #f5c542;padding:10px 18px;border-radius:30px;font-weight:900}.btn2.active{background:#f5c542;color:#111}
+.iconBtn{position:relative;background:#17171f;border:1px solid #f5c542;color:#fff;width:42px;height:42px;border-radius:50%;font-size:18px;flex:none}
+.badgeCount{position:absolute;top:-6px;right:-6px;background:red;color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:10px;display:none;align-items:center;justify-content:center}
+.profileBtn{display:flex;align-items:center;gap:8px;background:#17171f;color:#fff;border:1px solid #f5c542;padding:6px 12px 6px 6px;border-radius:30px;font-weight:900;max-width:150px}.profileBtn img,.avatarInit{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#f5c542;color:#111;display:flex;align-items:center;justify-content:center;flex:none}.profileBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profileWrap{position:relative}.profileMenu{display:none;position:absolute;right:0;top:50px;background:#17171f;border:1px solid #333;border-radius:16px;min-width:210px;padding:8px;z-index:99}.profileMenu.open{display:block}.profileMenu a,.profileMenu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:12px;border-radius:10px;font-weight:bold;font-size:15px}
+.hero{position:relative;min-height:520px;display:flex;align-items:flex-end;overflow:hidden;background:#15151d}.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}.heroShade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.25)),linear-gradient(0deg,#0b0b0f,transparent 55%)}
+.heroContent{position:relative;padding:70px 5% 55px;max-width:760px}.heroMeta{color:#f5c542;font-weight:900;letter-spacing:1px}.hero h1{font-size:54px;line-height:1.05;margin:12px 0}.hero p{color:#ddd;line-height:1.7;font-size:17px;max-width:620px}.heroBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.heroDots{position:absolute;right:5%;bottom:24px;display:flex;gap:7px}.heroDots button{width:28px;height:5px;border:0;border-radius:5px;background:#555}.heroDots button.active{background:#f5c542}
+section{padding:38px 5% 8px}h2{font-size:30px}.sub{color:#aaa;margin:7px 0 20px;line-height:1.6}
+.chips{display:flex;gap:9px;overflow:auto;padding-bottom:8px}.chip{flex:none;background:#17171f;color:#ddd;border:1px solid #333;padding:10px 16px;border-radius:30px;font-weight:bold}.chip.active{background:#f5c542;color:#111;border-color:#f5c542}
+.row{display:flex;gap:18px;overflow:auto;padding:6px 2px 18px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px;padding-bottom:25px}
+.card{flex:0 0 185px;background:#17171f;border:1px solid #262633;border-radius:18px;overflow:hidden;cursor:pointer;transition:.2s}.grid .card{flex:none}.card:hover{transform:translateY(-5px);border-color:#f5c542}
+.cover{height:250px;background:linear-gradient(160deg,#f5c542,#7a5410);display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:#111;font-size:24px;font-weight:900;position:relative}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:10px;left:10px;z-index:2;background:#f5c542;color:#111;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:900}.tag.new{background:red;color:#fff;box-shadow:0 0 12px red}
+.info{padding:14px}.info h3{font-size:17px;margin-bottom:6px}.meta{color:#aaa;font-size:13px;line-height:1.55}.gold{color:#f5c542;font-weight:bold}
+.wa{display:flex;align-items:center;gap:14px;background:#12351f;border:1px solid #25D366;border-radius:18px;padding:16px;margin:22px 5% 0;color:#fff}.wa b{font-size:18px}.wa span{flex:1;color:#d8ffe2}.wa .go{background:#25D366;color:#fff;padding:10px 16px;border-radius:25px;font-weight:900}
+.contest{background:linear-gradient(135deg,#f5c542,#b97d0a);color:#111;border-radius:24px;padding:34px;text-align:center}.prize{font-size:44px;font-weight:900;margin:10px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;padding-bottom:30px}.plan{background:#17171f;border:1px solid #333;border-radius:20px;padding:26px;text-align:center}.plan.pop{border:2px solid #f5c542}.price{font-size:34px;font-weight:900;color:#f5c542;margin:14px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:60;overflow:auto;padding:22px}.box{background:#15151d;max-width:820px;margin:auto;border-radius:22px;padding:28px;border:1px solid #333}.close{float:right;background:#f5c542;border:0;width:38px;height:38px;border-radius:50%;font-weight:900}
+.input{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#1e1e28;color:#fff;margin:9px 0;font-size:16px}.check{display:flex;gap:10px;align-items:center;color:#f5c542;font-weight:bold;margin:13px 0}.check input{width:20px;height:20px}
+.bookCover{width:100%;max-height:420px;object-fit:cover;border-radius:18px;margin-bottom:18px;background:#111}.episodeCover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:10px 0}
+.chapterItem{background:#1e1e28;padding:17px;border-radius:14px;margin:11px 0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}.chapterItem:hover{border:1px solid #f5c542}.episode{color:#f5c542;margin:25px 0 5px}
+.readerText{line-height:1.9;white-space:pre-wrap;font-size:18px;padding:15px 0 25px}.readerNav{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.comment,.notif{background:#1e1e28;padding:14px;border-radius:14px;margin:10px 0;line-height:1.6}.notif.unread{border:1px solid #f5c542}.comment b{color:#f5c542}
+.payBox{background:#1e1e28;border:1px solid #f5c542;border-radius:16px;padding:18px;line-height:1.9;margin:15px 0}.payBox b{color:#f5c542;font-size:19px}
+.searchOverlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.94);padding:24px}.searchPanel{max-width:760px;margin:auto}.searchPanel input{width:100%;padding:17px 20px;border-radius:16px;border:2px solid #f5c542;background:#17171f;color:#fff;font-size:18px}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(17,17,24,.97);border-top:1px solid #2b2b38;display:none;justify-content:space-around;padding:8px 4px}.bottomNav a,.bottomNav button{background:none;border:0;color:#ddd;font-size:11px;font-weight:bold;text-align:center}
+footer{text-align:center;color:#888;padding:35px 5% 20px;line-height:2}
+@media(max-width:760px){nav,.searchBtn{display:none}.logo{font-size:17px}.hero{min-height:470px}.hero h1{font-size:38px}.bottomNav{display:flex}header{gap:7px;padding:9px}.profileBtn{max-width:82px}section{padding-left:4%;padding-right:4%}}
+</style></head>
 <body>
 <header>
-<div class="logo"><img src="logo.jpg" alt="W.Guard Logo">W.<span>Guard</span></div>
-<nav><a href="#books">Books</a><a href="#contest">Contest</a><a href="#plans">Premium</a></nav>
-<button class="btn2" onclick="openWrite()">✍️ Write</button>
-<button class="bell" onclick="openNotifications()">🔔<span class="bellCount" id="bellCount">0</span></button>
+<a class="logo" href="index.html"><img src="logo.jpg">W.<span>Guard</span></a>
+<nav><a href="#trending">🔥 Trending</a><a href="#books">Ibitabo</a><a href="#contest">Contest</a><a href="#plans">👑 VIP</a></nav>
+<button class="searchBtn" onclick="openSearch()">🔍 Shakisha igitabo, series, umwanditsi…</button>
+<button class="btn2" onclick="openWrite()">✍️ Andika</button>
+<button class="iconBtn" onclick="openNotifications()">🔔<span class="badgeCount" id="bellCount">0</span></button>
 <div class="profileWrap" id="profileWrap"><button class="btn" onclick="openAuth()">Login</button></div>
 </header>
-<div class="hero">
-<h1>Read. Write. <span>Win.</span></h1>
-<p>Rwanda's home for powerful stories. Read free chapters, unlock Premium, and join the writing challenge.</p>
-<button class="btn" onclick="document.getElementById('books').scrollIntoView()">Start Reading</button>
-<button class="btn2" onclick="document.getElementById('contest').scrollIntoView()">Join Contest</button>
-</div>
-<section id="books">
-<h2>📚 Books & Series</h2><p class="sub">Loaded live from your database.</p>
-<div class="tabs">
-<button class="btn2 active" id="tabFull" onclick="setTab('full')">📖 Books</button>
-<button class="btn2" id="tabSeries" onclick="setTab('series')">🎬 Series</button>
-</div>
-<input class="search" id="search" type="text" name="q7x9" autocomplete="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search title or author...">
-<div class="grid" id="bookGrid">Loading books...</div>
-</section>
-<section id="contest"><div class="contest" id="contestBox">Loading contest...</div></section>
-<section id="plans">
-<h2>👑 Premium Plans</h2><p class="sub" id="planSub">Unlock every Premium chapter.</p>
-<div class="plans" id="planGrid">Loading plans...</div>
-</section>
 
-<div class="modal" id="notifModal" style="z-index:10000"><div class="box" style="max-width:550px">
-<button class="close" onclick="document.getElementById('notifModal').style.display='none'">✕</button>
-<h2>🔔 Notifications</h2><p class="sub">New chapters from authors you follow, free subscription.</p>
-<div id="notifList">Loading...</div>
+<div class="hero" id="hero"><div class="heroContent"><div class="heroMeta">WEALTHGUARD EMPIRE</div><h1>Soma. Andika. <span style="color:#f5c542">Tsinda.</span></h1><p>Loading featured stories…</p></div></div>
+
+<a class="wa" href="https://whatsapp.com/channel/0029VbAdR492UPBBZtQ3CD03" target="_blank" rel="noopener"><b>💬</b><span>Kurikira WhatsApp Channel yacu, umenye inkuru nshya zikimara kugera.</span><span class="go">Dukurikire</span></a>
+
+<section id="trending"><h2>🔥 Trending Now</h2><p class="sub">Ibisomwa cyane muri W.Guard.</p><div class="row" id="trendRow">Loading…</div></section>
+
+<section id="books"><h2>📚 Ibitabo na Series</h2><p class="sub">Hitamo ubwoko, soma chapters za mbere kubuntu.</p>
+<div class="chips" id="genreChips"></div><br>
+<div class="chips"><button class="chip active" id="tabFull" onclick="setTab('full')">📖 Ibitabo</button><button class="chip" id="tabSeries" onclick="setTab('series')">🎬 Series</button><button class="chip" onclick="setSort('new')">🆕 Bishya</button><button class="chip" onclick="setSort('views')">👁 Bisomwa cyane</button><button class="chip" onclick="setSort('rating')">⭐ Rating</button></div><br>
+<div class="grid" id="bookGrid">Loading books…</div></section>
+
+<section id="contest"><div class="contest" id="contestBox">Loading contest…</div></section>
+<section id="plans"><h2>👑 W.Guard VIP / Premium</h2><p class="sub" id="planSub">Fungura chapters zose za Premium.</p><div class="plans" id="planGrid">Loading plans…</div></section>
+
+<footer>W.Guard Empire © 2026 v200<br><a href="library.html">Library</a> · <a href="profile.html">Profile</a> · <a href="#plans">VIP</a></footer>
+
+<nav class="bottomNav"><a href="index.html">🏠<br>Ahabanza</a><button onclick="openSearch()">🔍<br>Shakisha</button><button onclick="openWrite()">✍️<br>Andika</button><a href="library.html">🔖<br>Library</a><a href="profile.html">👤<br>Profile</a></nav>
+
+<div class="searchOverlay" id="searchOverlay"><div class="searchPanel">
+<button class="close" onclick="closeSearch()">✕</button><h2>🔍 Shakisha</h2><br>
+<input id="searchInput" placeholder="Igitabo, series, umwanditsi…" autocomplete="off" oninput="renderSearch()">
+<div class="chips" id="searchGenres" style="margin:16px 0"></div><div id="searchResults"></div>
 </div></div>
 
-<div class="modal" id="authModal" style="z-index:10000"><div class="box" style="max-width:450px">
-<button class="close" onclick="document.getElementById('authModal').style.display='none'">✕</button>
-<h2 id="authTitle">Login</h2><p class="sub">Welcome to W.Guard Books</p>
-<input class="input" id="authName" placeholder="Full name" style="display:none">
-<input class="input" id="authEmail" type="email" placeholder="Email">
-<input class="input" id="authPass" type="password" placeholder="Password">
+<div class="modal" id="notifModal" style="z-index:110"><div class="box" style="max-width:560px"><button class="close" onclick="hide('notifModal')">✕</button><h2>🔔 Notifications</h2><p class="sub">Chapters nshya z'abanditsi ukurikira.</p><div id="notifList"></div></div></div>
+
+<div class="modal" id="authModal" style="z-index:110"><div class="box" style="max-width:450px"><button class="close" onclick="hide('authModal')">✕</button><h2 id="authTitle">Login</h2><p class="sub">Murakaza neza muri W.Guard Empire</p>
+<input class="input" id="authName" placeholder="Amazina yose" style="display:none"><input class="input" id="authEmail" type="email" placeholder="Email"><input class="input" id="authPass" type="password" placeholder="Password">
 <button class="btn" style="width:100%" id="authSubmit" onclick="submitAuth()">Login</button>
-<p style="text-align:center;margin-top:18px;color:#aaa"><span id="authSwitchText">No account?</span>
-<a href="#" style="color:#f5c542;font-weight:bold" onclick="toggleAuth(event)" id="authSwitch">Sign Up</a></p>
-<p id="authMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
-</div></div>
+<p style="text-align:center;margin-top:16px;color:#aaa"><span id="authSwitchText">Nta konti ufite?</span> <a href="#" onclick="toggleAuth(event)" id="authSwitch">Sign Up</a></p><p id="authMsg" style="text-align:center;color:#f5c542;margin-top:12px"></p></div></div>
 
-<div class="modal" id="payModal" style="z-index:10000"><div class="box" style="max-width:500px">
-<button class="close" onclick="document.getElementById('payModal').style.display='none'">✕</button>
-<h2>👑 Pay Premium</h2><p class="sub" id="payPlanInfo"></p>
-<div class="payBox">Send money to:<br>MTN MoMo: <b>0795 431 925</b><br>Airtel Money: <b>0738 977 665</b><br>Name: <b>Eduard BYIRINGIRO</b></div>
-<p style="color:#aaa;line-height:1.6">After paying, fill below. Premium opens after approval.</p>
+<div class="modal" id="payModal" style="z-index:110"><div class="box" style="max-width:500px"><button class="close" onclick="hide('payModal')">✕</button><h2>👑 Kwishyura VIP</h2><p class="sub" id="payPlanInfo"></p>
+<div class="payBox">Ohereza amafaranga kuri:<br>MTN MoMo: <b>0795 431 925</b><br>Airtel Money: <b>0738 977 665</b><br>Izina: <b>Eduard BYIRINGIRO</b></div>
 <select class="input" id="payMethod"><option value="mtn_momo">MTN MoMo</option><option value="airtel_money">Airtel Money</option></select>
-<input class="input" id="payPhone" type="tel" placeholder="Phone number you paid with *">
-<input class="input" id="payTx" placeholder="Transaction ID (from SMS)">
-<button class="btn" style="width:100%" id="paySubmit" onclick="submitPayment()">I Have Paid ✅</button>
-<p id="payMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
-</div></div>
+<input class="input" id="payPhone" type="tel" placeholder="Nomero wishyuriyeho *"><input class="input" id="payTx" placeholder="Transaction ID">
+<button class="btn" style="width:100%" onclick="submitPayment()">Namaze Kwishyura ✅</button><p id="payMsg" style="text-align:center;color:#f5c542;margin-top:12px"></p></div></div>
 
-<div class="modal" id="writeModal" style="z-index:9999"><div class="box" style="max-width:650px">
-<button class="close" onclick="document.getElementById('writeModal').style.display='none'">✕</button>
-<h2>✍️ Publish Your Story</h2>
-<p class="sub">Full Book has Chapters. Series has Episodes, and each Episode has Chapters.</p>
-<select class="input" id="wType" onchange="updateWriteForm()"><option value="full">📖 Full Book</option><option value="series">🎬 Series</option></select>
-<input class="input" id="wTitle" placeholder="Book title *">
-<input class="input" id="wAuthor" placeholder="Author name *">
-<label style="color:#aaa">📸 Cover image</label>
-<input class="input" id="wCover" type="file" accept="image/*" onchange="previewCover(event)">
-<img class="coverPreview" id="coverPreview">
-<textarea class="input" id="wDesc" rows="3" placeholder="Description"></textarea>
+<div class="modal" id="writeModal" style="z-index:105"><div class="box" style="max-width:660px"><button class="close" onclick="hide('writeModal')">✕</button><h2>✍️ Tangaza Inkuru Yawe</h2><p class="sub">Igitabo gifite Chapters. Series ifite Episodes, buri Episode ifite Chapters.</p>
+<select class="input" id="wType" onchange="updateWriteForm()"><option value="full">📖 Igitabo</option><option value="series">🎬 Series</option></select>
+<input class="input" id="wTitle" placeholder="Umutwe w'igitabo *"><input class="input" id="wAuthor" placeholder="Izina ry'umwanditsi *">
+<select class="input" id="wGenre"></select>
+<label style="color:#aaa">📸 Cover image</label><input class="input" id="wCover" type="file" accept="image/*">
+<textarea class="input" id="wDesc" rows="3" placeholder="Ibisobanuro"></textarea>
 <select class="input" id="wLang"><option value="rw">Kinyarwanda</option><option value="en">English</option><option value="fr">French</option></select>
 <input class="input" id="wEpisodeTitle" placeholder="Episode 1 title *" value="Episode 1" style="display:none">
 <input class="input" id="wChapterTitle" placeholder="Chapter 1 title *" value="Chapter 1">
-<textarea class="input" id="wContent" rows="10" placeholder="Write Chapter 1 here... *"></textarea>
-<button class="btn" style="width:100%" onclick="publishBook()" id="publishBtn">Publish Book 🚀</button>
-<p id="writeMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
-</div></div>
+<textarea class="input" id="wContent" rows="10" placeholder="Andika Chapter 1 hano… *"></textarea>
+<button class="btn" style="width:100%" id="publishBtn" onclick="publishBook()">Tangaza 🚀</button><p id="writeMsg" style="text-align:center;color:#f5c542;margin-top:12px"></p></div></div>
 
-<div class="modal" id="editorModal" style="z-index:9999"><div class="box" style="max-width:750px">
-<button class="close" onclick="document.getElementById('editorModal').style.display='none'">✕</button>
-<h2 id="editorHeading">✍️ Create Chapter</h2><p class="sub" id="editorSub"></p>
+<div class="modal" id="editorModal" style="z-index:105"><div class="box" style="max-width:740px"><button class="close" onclick="hide('editorModal')">✕</button><h2 id="editorHeading">✍️ Chapter</h2><p class="sub" id="editorSub"></p>
 <input class="input" id="eEpisodeTitle" placeholder="Episode title *" style="display:none">
-<div id="eEpisodeCoverWrap" style="display:none"><label style="color:#aaa">🎬 Episode cover picture</label><input class="input" id="eEpisodeCover" type="file" accept="image/*"></div>
-<input class="input" id="eTitle" placeholder="Chapter title *">
-<textarea class="input" id="eContent" rows="16" placeholder="Write your chapter here..."></textarea>
-<div class="wordcount"><span id="wordCount">0</span> words</div>
-<textarea class="input" id="eNote" rows="2" placeholder="Author's note (optional)"></textarea>
-<label class="check"><input type="checkbox" id="ePremium"> 👑 Premium chapter (locked for free readers)</label>
-<div class="editorBtns"><button class="btn" onclick="saveEditor(false)">Publish 🚀</button><button class="btn2" onclick="saveEditor(true)">Save Draft</button></div>
-<p id="editorMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
+<div id="eEpisodeCoverWrap" style="display:none"><label style="color:#aaa">🎬 Episode cover</label><input class="input" id="eEpisodeCover" type="file" accept="image/*"></div>
+<input class="input" id="eTitle" placeholder="Chapter title *"><textarea class="input" id="eContent" rows="15" placeholder="Andika chapter hano…"></textarea>
+<div style="text-align:right;color:#aaa"><span id="wordCount">0</span> words</div>
+<label class="check"><input type="checkbox" id="ePremium"> 👑 Premium chapter</label>
+<button class="btn" onclick="saveEditor(false)">Tangaza 🚀</button> <button class="btn2" onclick="saveEditor(true)">Save Draft</button>
+<p id="editorMsg" style="text-align:center;color:#f5c542;margin-top:12px"></p></div></div>
+
+<div class="modal" id="readerModal" style="z-index:80"><div class="box" style="max-width:760px">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button class="btn2" onclick="hide('readerModal')">← Chapters</button><div><button class="btn2" onclick="changeFont(-2)">A-</button> <button class="btn2" onclick="changeFont(2)">A+</button> <button class="btn2" onclick="listenChapter()">🔊 Numva</button> <button class="btn2" onclick="speechSynthesis.cancel()">■</button></div></div>
+<p class="sub" id="readerBook" style="margin-top:18px"></p><h2 id="readerTitle"></h2><div class="readerText" id="readerText"></div>
+<button class="btn2" id="likeBtn" onclick="toggleLike()">🤍 Like</button> <button class="btn2" onclick="shareBook()">↗ Share</button> <button class="btn2" onclick="reportBook()">🚩 Report</button>
+<h3 style="margin:26px 0 6px">⭐ Rating yawe</h3><div id="ratingStars"></div>
+<h3 style="margin:26px 0 6px">💬 Comments</h3><div id="commentList"></div>
+<textarea class="input" id="commentInput" rows="3" placeholder="Andika comment…"></textarea><button class="btn" onclick="postComment()">Post Comment</button>
+<div class="readerNav"><button class="btn2" id="prevBtn" onclick="moveReader(-1)">← Ibanza</button><button class="btn" id="nextBtn" onclick="moveReader(1)">Ikurikira →</button></div>
 </div></div>
 
-<div class="modal" id="readerModal" style="z-index:60"><div class="box" style="max-width:750px">
-<div class="readerTop"><button class="btn2" onclick="closeReader()">← Chapters</button>
-<div><button class="btn2" onclick="changeFont(-2)">A-</button> <button class="btn2" onclick="changeFont(2)">A+</button></div></div>
-<p class="sub" id="readerBook"></p><h2 id="readerTitle"></h2>
-<div class="readerText" id="readerText"></div>
-<button class="btn2" id="likeBtn" onclick="toggleLike()">🤍 Like</button>
-<h3 style="margin:28px 0 6px">💬 Comments</h3>
-<div id="commentList">Loading...</div>
-<textarea class="input" id="commentInput" rows="3" placeholder="Write comment..."></textarea>
-<button class="btn" onclick="postComment()">Post Comment 💬</button>
-<div class="readerNav"><button class="btn2" id="prevBtn" onclick="moveReader(-1)">← Previous</button><button class="btn" id="nextBtn" onclick="moveReader(1)">Next →</button></div>
-</div></div>
-
+<div class="modal" id="modal"><div class="box"><button class="close" onclick="hide('modal')">✕</button><div id="modalContent"></div></div></div>
 <input type="file" id="changeCoverInput" accept="image/*" style="display:none" onchange="uploadChangeCover(event)">
 <input type="file" id="changeEpisodeCoverInput" accept="image/*" style="display:none" onchange="uploadEpisodeCover(event)">
-<footer>W.Guard Books © 2026 v102. Built for Rwandan writers and readers.</footer>
-<div class="modal" id="modal" style="z-index:50"><div class="box"><button class="close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
 
 <script>
 const SUPABASE_URL='https://twmewtaecjaixolebpiy.supabase.co';
 const SUPABASE_KEY='sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV';
-let allBooks=[],allPlans=[],selectedPlan=null,currentTab='full',authMode='login';
+const GENRES=['All','Romance','Action','Drama','Thriller','Crime','Adventure','Horror','Comedy','Mystery','Fantasy','Sci-Fi','School','Business','Motivation','History','Story'];
+let allBooks=[],allPlans=[],selectedPlan=null,currentTab='full',currentGenre='All',sortMode='new',authMode='login';
+let currentBook=null,readerChapters=[],readerIndex=0,readerFont=18,hasPremium=false,premiumUntil=null,myProfile=null,followingAuthor=false,heroIndex=0,heroTimer=null;
 let editor={mode:'chapter',bookId:null,episodeId:null,chapterId:null};
-let currentBook=null,readerChapters=[],readerIndex=0,readerFont=18;
-let hasPremium=false,premiumUntil=null,myProfile=null,liked=false,likeCount=0;
-let session=JSON.parse(localStorage.getItem('wguard_session')||'null');
-function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function slug(t){return t.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now();}
-function isOwner(book){return session&&session.user&&book&&session.user.id===book.author_id;}
-function isLocked(ch,book){return ch.is_free===false&&!hasPremium&&!isOwner(book);}
+let session=null;try{session=JSON.parse(localStorage.getItem('wguard_session')||'null')}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=t=>t.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-')+'-'+Date.now();
+const hide=id=>$(id).style.display='none';
+const isOwner=b=>!!(session&&session.user&&b&&session.user.id===b.author_id);
+const isLocked=(ch,b)=>ch.is_free===false&&!hasPremium&&!isOwner(b);
+const isNew=b=>(Date.now()-new Date(b.created_at).getTime())<7*864e5;
+
 async function refreshSession(){
-  if(!session||!session.refresh_token)return false;
-  try{
-    const res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
-    const data=await res.json();
-    if(!res.ok||!data.access_token)throw new Error('refresh failed');
-    session=data;localStorage.setItem('wguard_session',JSON.stringify(data));updateAuthBtn();return true;
-  }catch(e){session=null;localStorage.removeItem('wguard_session');updateAuthBtn();return false;}
+ if(!session||!session.refresh_token)return false;
+ try{const r=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
+ const d=await r.json();if(!r.ok||!d.access_token)throw 0;session=d;localStorage.setItem('wguard_session',JSON.stringify(d));updateAuthBtn();return true}
+ catch(e){session=null;localStorage.removeItem('wguard_session');updateAuthBtn();return false}
 }
-async function ensureFreshSession(){if(session&&session.expires_at&&session.expires_at*1000<Date.now()+60000)await refreshSession();}
+async function fresh(){if(session&&session.expires_at&&session.expires_at*1000<Date.now()+60000)await refreshSession()}
 async function api(path,retry=true){
-  await ensureFreshSession();
-  const res=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?session.access_token:SUPABASE_KEY)}});
-  const data=await res.json();
-  if(!res.ok){
-    if(retry&&session&&(res.status===401||String(data.message||'').includes('JWT'))){if(await refreshSession())return api(path,false);}
-    throw new Error(data.message||data.hint||'API error '+res.status);
-  }
-  return data;
+ await fresh();const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+(session?session.access_token:SUPABASE_KEY)}});
+ const d=await r.json().catch(()=>[]);
+ if(!r.ok){if(retry&&session&&r.status===401&&await refreshSession())return api(path,false);throw new Error(d.message||d.hint||'API '+r.status)}
+ return d;
 }
 async function writeApi(path,method,body){
-  await ensureFreshSession();
-  const res=await fetch(SUPABASE_URL+'/rest/v1/'+path,{method:method,headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json','Prefer':'return=representation'},body:body?JSON.stringify(body):undefined});
-  const data=await res.json().catch(()=>[]);
-  if(!res.ok)throw new Error(data.message||data.hint||'Error '+res.status);
-  return data;
+ await fresh();const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{method,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>[]);if(!r.ok)throw new Error(d.message||d.hint||'Error '+r.status);return d;
 }
-async function loadNotificationsCount(){
-  const el=document.getElementById('bellCount');if(!el)return;
-  if(!session){el.style.display='none';return;}
-  try{
-    const d=await api('notifications?select=id&user_id=eq.'+session.user.id+'&is_read=eq.false');
-    el.textContent=d.length;el.style.display=d.length?'flex':'none';
-  }catch(e){el.style.display='none';}
-}
-async function openNotifications(){
-  if(!session){alert('Login first');openAuth();return;}
-  document.getElementById('notifModal').style.display='block';
-  const box=document.getElementById('notifList');box.innerHTML='Loading...';
-  try{
-    const d=await api('notifications?select=*&user_id=eq.'+session.user.id+'&order=created_at.desc&limit=30');
-    box.innerHTML=d.length?d.map(n=>`<div class="notif ${n.is_read?'':'unread'}" onclick="openNotif('${n.id}','${n.book_id||''}')"><b>${esc(n.title)}</b><br>${esc(n.body||'')}<br><small style="color:#888">${new Date(n.created_at).toLocaleString()}</small></div>`).join(''):'<p class="sub">No notifications yet. Follow an author, free subscription 🔔</p>';
-  }catch(e){box.innerHTML='Error: '+esc(e.message);}
-}
-async function openNotif(id,bookId){
-  try{await writeApi('notifications?id=eq.'+id,'PATCH',{is_read:true});}catch(e){}
-  loadNotificationsCount();
-  document.getElementById('notifModal').style.display='none';
-  if(bookId&&allBooks.some(b=>b.id===bookId))openBook(bookId);
-}
-async function loadLikesAndComments(){
-  const ch=readerChapters[readerIndex];if(!ch)return;
-  try{
-    const likes=await api('chapter_likes?select=user_id&chapter_id=eq.'+ch.id);
-    likeCount=likes.length;liked=!!(session&&likes.some(x=>x.user_id===session.user.id));
-    document.getElementById('likeBtn').textContent=(liked?'❤️ Liked':'🤍 Like')+' • '+likeCount;
-  }catch(e){}
-  const box=document.getElementById('commentList');box.innerHTML='Loading...';
-  try{
-    const comments=await api('comments?select=*&chapter_id=eq.'+ch.id+'&order=created_at.asc');
-    let names={};
-    if(comments.length){
-      const ids=[...new Set(comments.map(c=>c.user_id))];
-      const profiles=await api('profiles?select=id,display_name&id=in.('+ids.join(',')+')').catch(()=>[]);
-      profiles.forEach(p=>names[p.id]=p.display_name);
-    }
-    box.innerHTML=comments.length?comments.map(c=>`<div class="comment"><b>${esc(names[c.user_id]||'Reader')}</b> <small>${new Date(c.created_at).toLocaleDateString()}</small><br>${esc(c.body)}${session&&session.user.id===c.user_id?` <a href="#" style="color:red" onclick="deleteComment(event,'${c.id}')">Delete</a>`:''}</div>`).join(''):'<p class="sub">No comments yet. Be first 💬</p>';
-  }catch(e){box.innerHTML='Error: '+esc(e.message);}
-}
-async function toggleLike(){
-  if(!session){alert('Login first to like');return;}
-  const ch=readerChapters[readerIndex];
-  try{
-    if(liked)await writeApi('chapter_likes?user_id=eq.'+session.user.id+'&chapter_id=eq.'+ch.id,'DELETE');
-    else await writeApi('chapter_likes','POST',{user_id:session.user.id,chapter_id:ch.id});
-    loadLikesAndComments();
-  }catch(e){alert('Error: '+e.message);}
-}
-async function postComment(){
-  if(!session){alert('Login first to comment');return;}
-  const body=document.getElementById('commentInput').value.trim();
-  if(!body)return;
-  try{
-    await ensureProfile();
-    await writeApi('comments','POST',{user_id:session.user.id,chapter_id:readerChapters[readerIndex].id,body:body});
-    document.getElementById('commentInput').value='';
-    loadLikesAndComments();
-  }catch(e){alert('Error: '+e.message);}
-}
-async function deleteComment(e,id){
-  e.preventDefault();
-  if(!confirm('Delete comment?'))return;
-  try{await writeApi('comments?id=eq.'+id,'DELETE');loadLikesAndComments();}catch(err){alert('Error: '+err.message);}
-}
-async function loadPremium(){
-  hasPremium=false;premiumUntil=null;
-  if(session){try{
-    const data=await api('subscriptions?select=*&user_id=eq.'+session.user.id+'&status=eq.active&ends_at=gt.'+new Date().toISOString()+'&order=ends_at.desc&limit=1');
-    if(data.length){hasPremium=true;premiumUntil=data[0].ends_at;}
-  }catch(e){}}
-  const sub=document.getElementById('planSub');
-  if(sub)sub.textContent=hasPremium?'👑 Premium active until '+new Date(premiumUntil).toLocaleDateString():'Unlock every Premium chapter.';
+const insertRow=async(t,row)=>(await writeApi(t,'POST',row))[0];
+async function ensureProfile(){
+ await fresh();if(!session||!session.user)return;
+ const name=session.user.user_metadata?.full_name||session.user.email.split('@')[0];
+ const h={apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates'};
+ await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:h,body:JSON.stringify({id:session.user.id,full_name:name,username:session.user.email.split('@')[0]+'_'+session.user.id.slice(0,6),email:session.user.email})}).catch(()=>{});
+ await fetch(SUPABASE_URL+'/rest/v1/profiles',{method:'POST',headers:h,body:JSON.stringify({id:session.user.id,display_name:name,role:'reader'})}).catch(()=>{});
 }
 async function uploadCover(file){
-  await ensureFreshSession();if(!file)return null;
-  const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-  const path=session.user.id+'/'+Date.now()+'.'+ext;
-  const res=await fetch(SUPABASE_URL+'/storage/v1/object/covers/'+path,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':file.type||'image/jpeg'},body:file});
-  const data=await res.json().catch(()=>({}));
-  if(!res.ok)throw new Error(data.message||data.error||'Cover upload failed '+res.status);
-  return SUPABASE_URL+'/storage/v1/object/public/covers/'+path;
+ await fresh();if(!file)return null;
+ const ext=(file.name.split('.').pop()||'jpg').toLowerCase(),path=session.user.id+'/'+Date.now()+'.'+ext;
+ const r=await fetch(SUPABASE_URL+'/storage/v1/object/covers/'+path,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':file.type||'image/jpeg'},body:file});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.error||'Upload failed');
+ return SUPABASE_URL+'/storage/v1/object/public/covers/'+path;
 }
-function previewCover(e){const f=e.target.files[0],img=document.getElementById('coverPreview');if(f){img.src=URL.createObjectURL(f);img.style.display='block';}}
-function pickChangeCover(){document.getElementById('changeCoverInput').click();}
-async function uploadChangeCover(e){
-  const file=e.target.files[0];if(!file||!currentBook)return;
-  try{
-    await ensureFreshSession();alert('Uploading cover...');
-    const url=await uploadCover(file);
-    const data=await writeApi('books?id=eq.'+currentBook.id,'PATCH',{cover_url:url});
-    if(!data.length)throw new Error('Cover not saved: no permission');
-    currentBook.cover_url=url;
-    const found=allBooks.find(b=>b.id===currentBook.id);if(found)found.cover_url=url;
-    renderBooks();alert('Cover updated 📸🎉');openBook(currentBook.id);
-  }catch(err){alert('Error: '+err.message);}
-  e.target.value='';
-}
-let changeEpisodeId=null;
-function pickEpisodeCover(id){changeEpisodeId=id;document.getElementById('changeEpisodeCoverInput').click();}
-async function uploadEpisodeCover(e){
-  const file=e.target.files[0];if(!file||!changeEpisodeId)return;
-  try{
-    alert('Uploading episode cover...');
-    const url=await uploadCover(file);
-    const data=await writeApi('episodes?id=eq.'+changeEpisodeId,'PATCH',{cover_url:url});
-    if(!data.length)throw new Error('No permission: only series writer can change episode cover');
-    alert('Episode cover updated 🎬🎉');openBook(currentBook.id);
-  }catch(err){alert('Error: '+err.message);}
-  e.target.value='';
-}
-let followingAuthor=false;
-async function loadFollowState(authorId){
-  const btn=document.getElementById('followBtn');if(!btn||!session)return;
-  try{
-    const d=await api('follows?select=follower_id&follower_id=eq.'+session.user.id+'&following_id=eq.'+authorId);
-    followingAuthor=d.length>0;
-    btn.textContent=followingAuthor?'✅ Following Author':'🔔 Follow Author';
-  }catch(e){btn.textContent='🔔 Follow Author';}
-}
-async function toggleFollow(authorId){
-  if(!session){alert('Login first to follow author');openAuth();return;}
-  if(session.user.id===authorId){alert('You cannot follow yourself');return;}
-  try{
-    await ensureProfile();
-    if(followingAuthor){
-      await writeApi('follows?follower_id=eq.'+session.user.id+'&following_id=eq.'+authorId,'DELETE');
-      alert('Unfollowed author');
-    }else{
-      await insertRow('follows',{follower_id:session.user.id,following_id:authorId});
-      alert('Following author 🔔 New chapters will notify you');
-    }
-    loadFollowState(authorId);
-  }catch(e){alert('Error: '+e.message);}
+
+function bookCard(b){
+ return `<div class="card" onclick="openBook('${b.id}')"><div class="cover">
+ <span class="tag ${isNew(b)?'new':''}">${isNew(b)?'UPDATED':(b.book_type==='series'?'🎬 SERIES':(b.is_premium?'👑 VIP':'FREE'))}</span>
+ ${b.cover_url?`<img loading="lazy" src="${esc(b.cover_url)}" alt="${esc(b.title)}">`:esc(b.title)}</div>
+ <div class="info"><h3>${esc(b.title)}</h3><div class="meta"><span class="gold" onclick="event.stopPropagation();location.href='author.html?id=${b.author_id}'">${esc(b.author_name||'W.Guard Writer')}</span><br>
+ ${esc(b.genre||'Story')} • ${b.chapter_count||0} chapters<br>👁 ${Number(b.views_count||0).toLocaleString()} • ⭐ ${b.avg_rating||0} (${b.rating_count||0})</div></div></div>`;
 }
 async function loadBooks(){
-  try{
-    allBooks=await api('books?select=*,chapters(count),episodes(count)&status=eq.published&chapters.status=eq.published&episodes.status=eq.published&order=created_at.desc');
-    renderBooks();
-  }catch(e){document.getElementById('bookGrid').innerHTML='Error loading books: '+esc(e.message);}
+ try{
+  allBooks=await api('trending_books?select=*');
+  const eps=await api('episodes?select=book_id&status=eq.published').catch(()=>[]);
+  allBooks.forEach(b=>b.episode_count=eps.filter(e=>e.book_id===b.id).length);
+  renderHero();renderBooks();renderSearch();
+ }catch(e){$('bookGrid').innerHTML='Error: '+esc(e.message)}
 }
-function setTab(tab){
-  currentTab=tab;
-  document.getElementById('tabFull').classList.toggle('active',tab==='full');
-  document.getElementById('tabSeries').classList.toggle('active',tab==='series');
-  renderBooks();
+function renderHero(){
+ const featured=[...allBooks].sort((a,b)=>(b.is_featured-a.is_featured)||((b.views_count||0)-(a.views_count||0))).slice(0,5);
+ if(!featured.length)return;
+ const b=featured[heroIndex%featured.length];
+ $('hero').innerHTML=`${b.cover_url?`<img class="bg" src="${esc(b.cover_url)}">`:''}<div class="heroShade"></div>
+ <div class="heroContent"><div class="heroMeta">${b.book_type==='series'?'🎬 SERIES':'📖 IGITABO'} • ${esc(b.genre||'Story')} • 👁 ${Number(b.views_count||0).toLocaleString()} • ⭐ ${b.avg_rating||0}</div>
+ <h1>${esc(b.title)}</h1><p>${esc((b.description||'Inkuru nziza yo muri W.Guard Empire.').slice(0,220))}</p>
+ <p style="margin-top:10px" class="gold">✍️ ${esc(b.author_name||'W.Guard Writer')}</p>
+ <div class="heroBtns"><button class="btn" onclick="openBook('${b.id}')">▶ Soma Nonaha</button><button class="btn2" onclick="location.href='author.html?id=${b.author_id}'">Umwanditsi</button></div></div>
+ <div class="heroDots">${featured.map((x,i)=>`<button class="${i===heroIndex%featured.length?'active':''}" onclick="heroIndex=${i};renderHero()"></button>`).join('')}</div>`;
+ clearInterval(heroTimer);heroTimer=setInterval(()=>{heroIndex++;renderHero()},6000);
+}
+function setTab(t){currentTab=t;$('tabFull').classList.toggle('active',t==='full');$('tabSeries').classList.toggle('active',t==='series');renderBooks()}
+function setGenre(g){currentGenre=g;renderGenres();renderBooks()}
+function setSort(s){sortMode=s;renderBooks()}
+function renderGenres(){
+ $('genreChips').innerHTML=GENRES.map(g=>`<button class="chip ${g===currentGenre?'active':''}" onclick="setGenre('${g}')">${g}</button>`).join('');
+ $('searchGenres').innerHTML=GENRES.map(g=>`<button class="chip" onclick="setGenre('${g}');closeSearch();document.getElementById('books').scrollIntoView()">${g}</button>`).join('');
+ $('wGenre').innerHTML=GENRES.slice(1).map(g=>`<option>${g}</option>`).join('');
 }
 function renderBooks(){
-  const q=document.getElementById('search').value.toLowerCase();
-  const books=allBooks.filter(b=>(b.book_type||'full')===currentTab&&((b.title||'').toLowerCase().includes(q)||(b.author_name||'').toLowerCase().includes(q)));
-  const grid=document.getElementById('bookGrid');
-  if(!books.length){grid.innerHTML=currentTab==='series'?'No series yet. Publish the first Series 🎬':'No books found.';return;}
-  grid.innerHTML=books.map(book=>`
-    <div class="card" onclick="openBook('${book.id}')">
-      <div class="cover ${book.cover_url?'hasImg':''}">${book.cover_url?`<img src="${esc(book.cover_url)}" alt="${esc(book.title)}">`:esc(book.title)}</div>
-      <div class="info">
-        <span class="badge">${book.book_type==='series'?'🎬 SERIES':(book.is_premium?'👑 PREMIUM':'FREE')}</span>
-        <h3>${esc(book.title)}</h3>
-        <div class="meta"><span onclick="event.stopPropagation();location.href='author.html?id=${book.author_id}'" style="color:#f5c542;cursor:pointer">${esc(book.author_name||'W.Guard Writer')}</span><br>${book.book_type==='series'?(book.episodes?.[0]?.count||0)+' episodes • ':''}${book.chapters?.[0]?.count||0} chapters • ${esc(book.language||'rw')}</div>
-      </div>
-    </div>`).join('');
+ $('trendRow').innerHTML=[...allBooks].sort((a,b)=>(b.views_count||0)-(a.views_count||0)).slice(0,12).map(bookCard).join('')||'Nta nkuru irahari.';
+ let books=allBooks.filter(b=>(b.book_type||'full')===currentTab&&(currentGenre==='All'||(b.genre||'Story')===currentGenre));
+ if(sortMode==='new')books.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ if(sortMode==='views')books.sort((a,b)=>(b.views_count||0)-(a.views_count||0));
+ if(sortMode==='rating')books.sort((a,b)=>(b.avg_rating||0)-(a.avg_rating||0));
+ $('bookGrid').innerHTML=books.length?books.map(bookCard).join(''):'Nta nkuru ibonetse muri ubu bwoko.';
 }
-document.getElementById('search').addEventListener('input',renderBooks);
-function chapterRow(ch,book,idx){
-  const locked=isLocked(ch,book);
-  const ownerBtns=isOwner(book)?`<button class="btn2" style="padding:8px 16px;font-size:20px" onclick="event.stopPropagation();chapterMenu(${idx})">⋮</button>`:'';
-  return `<div class="chapterItem ${locked?'locked':''}" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}${ch.is_free===false?' 👑':''}</span>${ownerBtns}<span>${locked?'🔒':'▶'}</span></div>`;
+function openSearch(){$('searchOverlay').style.display='block';setTimeout(()=>$('searchInput').focus(),50);renderSearch()}
+function closeSearch(){$('searchOverlay').style.display='none'}
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();openSearch()}if(e.key==='Escape')closeSearch()});
+function renderSearch(){
+ const q=($('searchInput').value||'').toLowerCase();
+ const books=allBooks.filter(b=>!q||(b.title+' '+(b.author_name||'')+' '+(b.genre||'')).toLowerCase().includes(q)).slice(0,12);
+ $('searchResults').innerHTML=books.length?`<div class="grid">${books.map(bookCard).join('')}</div>`:'<p class="sub">Nta gisubizo.</p>';
 }
-function chapterMenu(idx){
-  const ch=readerChapters[idx];
-  const choice=prompt('Chapter '+ch.chapter_number+': '+ch.title+'\n\n1 = ✏️ Edit\n2 = 🗑️ Delete\n\nType 1 or 2');
-  if(choice==='1')editChapter(idx);
-  else if(choice==='2')deleteChapter(idx);
+
+async function loadPremium(){
+ hasPremium=false;premiumUntil=null;
+ if(session){try{const d=await api('subscriptions?select=*&user_id=eq.'+session.user.id+'&status=eq.active&ends_at=gt.'+new Date().toISOString()+'&order=ends_at.desc&limit=1');
+ if(d.length){hasPremium=true;premiumUntil=d[0].ends_at}}catch(e){}}
+ $('planSub').textContent=hasPremium?'👑 VIP ikora kugeza '+new Date(premiumUntil).toLocaleDateString():'Fungura chapters zose za Premium.';
+}
+function chapterRow(ch,idx){
+ return `<div class="chapterItem" onclick="openReader(${idx})"><span>Chapter ${ch.chapter_number}: ${esc(ch.title)}${ch.is_free===false?' 👑':''}</span>
+ ${isOwner(currentBook)?`<button class="btn2" style="padding:7px 14px" onclick="event.stopPropagation();chapterMenu(${idx})">⋮</button>`:''}
+ <span>${isLocked(ch,currentBook)?'🔒':'▶'}</span></div>`;
 }
 async function openBook(id){
-  const book=allBooks.find(b=>b.id===id);currentBook=book;
-  const modal=document.getElementById('modal'),content=document.getElementById('modalContent');
-  modal.style.display='block';
-  content.innerHTML=`<h2>${esc(book.title)}</h2><p class="sub">Loading...</p>`;
-  try{
-    await loadPremium();
-    const chapters=await api('chapters?select=*&book_id=eq.'+id+'&status=eq.published&order=chapter_number.asc');
-    let html=book.cover_url?`<img class="bookCover" src="${esc(book.cover_url)}">`:'';
-    html+=`<h2>${esc(book.title)}</h2><p class="sub">By <span onclick="location.href='author.html?id=${book.author_id}'" style="color:#f5c542;cursor:pointer">${esc(book.author_name||'W.Guard Writer')}</span></p><p style="line-height:1.7">${esc(book.description||'')}</p>`;
-    if(session)html+=`<br><button class="btn2" onclick="saveBook('${book.id}')">🔖 Save to Library</button> `;
-    if(session&&book.author_id&&!isOwner(book))html+=`<button class="btn2" id="followBtn" onclick="toggleFollow('${book.author_id}')">🔔 Follow Author</button> `;
-    if(isOwner(book)){
-      html+=`<br><button class="btn2" onclick="pickChangeCover()">Change Cover 📸</button> `;
-      html+=book.book_type==='series'?`<button class="btn" onclick="addEpisode('${book.id}')">New Episode +</button>`:`<button class="btn" onclick="addChapter('${book.id}',null)">New Chapter +</button>`;
-    }
-    readerChapters=[];
-    if(book.book_type==='series'){
-      const episodes=await api('episodes?select=*&book_id=eq.'+id+'&status=eq.published&order=episode_number.asc');
-      if(!episodes.length)html+='<div class="chapter">No episodes yet.</div>';
-      episodes.forEach(ep=>{
-        html+=`<h3 class="episode">🎬 Episode ${ep.episode_number}: ${esc(ep.title)}</h3>`;
-        if(ep.cover_url)html+=`<img class="episodeCover" src="${esc(ep.cover_url)}">`;
-        if(isOwner(book))html+=`<button class="btn2" onclick="addChapter('${book.id}','${ep.id}')">New Chapter in this Episode +</button> <button class="btn2" onclick="pickEpisodeCover('${ep.id}')">📸 Episode Cover</button>`;
-        const epsChapters=chapters.filter(ch=>ch.episode_id===ep.id);
-        if(!epsChapters.length)html+='<div class="chapter">No chapters in this episode yet.</div>';
-        epsChapters.forEach(ch=>{const idx=readerChapters.length;readerChapters.push({...ch,episode_number:ep.episode_number,episode_title:ep.title});html+=chapterRow(ch,book,idx);});
-      });
-    }else{
-      if(!chapters.length)html+='<div class="chapter">No free chapters yet.</div>';
-      chapters.forEach(ch=>{const idx=readerChapters.length;readerChapters.push(ch);html+=chapterRow(ch,book,idx);});
-    }
-    content.innerHTML=html;
-    if(session&&book.author_id&&!isOwner(book))loadFollowState(book.author_id);
-  }catch(e){content.innerHTML+='<p>Error: '+esc(e.message)+'</p>';}
-}
-async function saveBook(bookId){
-  try{
-    const r=await fetch(SUPABASE_URL+'/rest/v1/saved_books?on_conflict=user_id,book_id',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json','Prefer':'resolution=ignore-duplicates,return=representation'},body:JSON.stringify({user_id:session.user.id,book_id:bookId})});
-    const d=await r.json().catch(()=>[]);
-    if(!r.ok)throw new Error(d.message||r.status);
-    alert(d.length?'Saved to My Library 🔖':'Already in your Library 🔖');
-  }catch(e){alert('Error: '+e.message);}
-}
-function openReader(idx){
-  const ch=readerChapters[idx];
-  if(ch&&isLocked(ch,currentBook)){
-    if(confirm('🔒 Premium chapter. Go to Premium plans?')){closeModal();document.getElementById('plans').scrollIntoView();}
-    return;
+ closeSearch();const book=allBooks.find(b=>b.id===id);if(!book)return;currentBook=book;
+ $('modal').style.display='block';$('modalContent').innerHTML='<h2>'+esc(book.title)+'</h2><p class="sub">Loading…</p>';
+ fetch(SUPABASE_URL+'/rest/v1/rpc/increment_book_view',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+(session?session.access_token:SUPABASE_KEY),'Content-Type':'application/json'},body:JSON.stringify({p_book_id:id})}).catch(()=>{});
+ try{
+  await loadPremium();
+  const chapters=await api('chapters?select=*&book_id=eq.'+id+'&status=eq.published&order=chapter_number.asc');
+  let html=book.cover_url?`<img class="bookCover" src="${esc(book.cover_url)}">`:'';
+  html+=`<h2>${esc(book.title)}</h2><p class="sub">Na <a href="author.html?id=${book.author_id}">${esc(book.author_name||'W.Guard Writer')}</a> • ${esc(book.genre||'Story')} • 👁 ${Number(book.views_count||0).toLocaleString()} • ⭐ ${book.avg_rating||0}</p><p style="line-height:1.7">${esc(book.description||'')}</p><br>`;
+  if(session)html+=`<button class="btn2" onclick="saveBook('${book.id}')">🔖 Bika</button> `;
+  if(session&&book.author_id&&!isOwner(book))html+=`<button class="btn2" id="followBtn" onclick="toggleFollow('${book.author_id}')">🔔 Kurikira Umwanditsi</button> `;
+  html+=`<button class="btn2" onclick="shareBook()">↗ Share</button> `;
+  if(isOwner(book)){html+=`<br><br><button class="btn2" onclick="$('changeCoverInput').click()">Hindura Cover 📸</button> `;
+   html+=book.book_type==='series'?`<button class="btn" onclick="addEpisode('${book.id}')">Episode Nshya +</button>`:`<button class="btn" onclick="addChapter('${book.id}',null)">Chapter Nshya +</button>`;}
+  readerChapters=[];
+  if(book.book_type==='series'){
+   const episodes=await api('episodes?select=*&book_id=eq.'+id+'&status=eq.published&order=episode_number.asc');
+   if(!episodes.length)html+='<p class="sub">Nta episode irahari.</p>';
+   episodes.forEach(ep=>{
+    html+=`<h3 class="episode">🎬 Episode ${ep.episode_number}: ${esc(ep.title)}</h3>`;
+    if(ep.cover_url)html+=`<img class="episodeCover" src="${esc(ep.cover_url)}">`;
+    if(isOwner(book))html+=`<button class="btn2" onclick="addChapter('${book.id}','${ep.id}')">Chapter muri iyi Episode +</button> <button class="btn2" onclick="pickEpisodeCover('${ep.id}')">📸 Episode Cover</button>`;
+    const list=chapters.filter(c=>c.episode_id===ep.id);
+    if(!list.length)html+='<p class="sub">Nta chapter muri iyi episode.</p>';
+    list.forEach(ch=>{const i=readerChapters.length;readerChapters.push({...ch,episode_number:ep.episode_number,episode_title:ep.title});html+=chapterRow(ch,i)});
+   });
+  }else{
+   if(!chapters.length)html+='<p class="sub">Nta chapter irahari.</p>';
+   chapters.forEach(ch=>{const i=readerChapters.length;readerChapters.push(ch);html+=chapterRow(ch,i)});
   }
-  readerIndex=idx;document.getElementById('readerModal').style.display='block';renderReader();
+  $('modalContent').innerHTML=html;
+  if(session&&book.author_id&&!isOwner(book))loadFollowState(book.author_id);
+ }catch(e){$('modalContent').innerHTML+='<p>Error: '+esc(e.message)+'</p>'}
 }
-function renderReader(){
-  const ch=readerChapters[readerIndex];if(!ch)return;
-  document.getElementById('readerBook').textContent=currentBook.title+(ch.episode_number?' • Episode '+ch.episode_number+': '+ch.episode_title:'');
-  document.getElementById('readerTitle').textContent='Chapter '+ch.chapter_number+': '+ch.title;
-  const t=document.getElementById('readerText');t.textContent=ch.content||'';t.style.fontSize=readerFont+'px';
-  document.getElementById('prevBtn').disabled=readerIndex===0;
-  document.getElementById('nextBtn').disabled=readerIndex===readerChapters.length-1;
-  document.getElementById('readerModal').scrollTop=0;
-  loadLikesAndComments();
+async function saveBook(id){
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/saved_books?on_conflict=user_id,book_id',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=representation'},body:JSON.stringify({user_id:session.user.id,book_id:id})});
+ const d=await r.json().catch(()=>[]);if(!r.ok)throw new Error(d.message||r.status);alert(d.length?'Byabitswe muri Library 🔖':'Bisanzwe biri muri Library 🔖')}
+ catch(e){alert('Error: '+e.message)}
 }
-function moveReader(step){
-  const next=readerIndex+step;
-  if(next<0||next>=readerChapters.length)return;
-  if(isLocked(readerChapters[next],currentBook)){openReader(next);return;}
-  readerIndex=next;renderReader();
+async function loadFollowState(authorId){
+ const b=$('followBtn');if(!b||!session)return;
+ try{const d=await api('follows?select=follower_id&follower_id=eq.'+session.user.id+'&following_id=eq.'+authorId);
+ followingAuthor=d.length>0;b.textContent=followingAuthor?'✅ Uramukurikira':'🔔 Kurikira Umwanditsi'}catch(e){}
 }
-function changeFont(step){readerFont=Math.min(30,Math.max(14,readerFont+step));renderReader();}
-function closeReader(){document.getElementById('readerModal').style.display='none';}
+async function toggleFollow(authorId){
+ if(!session){openAuth();return}
+ try{await ensureProfile();
+ if(followingAuthor)await writeApi('follows?follower_id=eq.'+session.user.id+'&following_id=eq.'+authorId,'DELETE');
+ else await insertRow('follows',{follower_id:session.user.id,following_id:authorId});
+ loadFollowState(authorId)}catch(e){alert('Error: '+e.message)}
+}
+async function shareBook(){
+ const url=location.origin+location.pathname+'?book='+currentBook.id;
+ if(navigator.share)await navigator.share({title:currentBook.title,text:'Soma '+currentBook.title+' kuri W.Guard',url}).catch(()=>{});
+ else{await navigator.clipboard.writeText(url);alert('Link yakoporowe 🔗')}
+}
+async function reportBook(){
+ if(!session){alert('Login first');openAuth();return}
+ const reason=prompt('Impamvu ya report:');if(!reason)return;
+ try{await insertRow('reports',{user_id:session.user.id,book_id:currentBook.id,chapter_id:readerChapters[readerIndex]?.id||null,reason});alert('Report yoherejwe 🚩')}
+ catch(e){alert('Error: '+e.message)}
+}
+
+function openReader(idx){
+ const ch=readerChapters[idx];if(!ch)return;
+ if(isLocked(ch,currentBook)){if(confirm('🔒 Premium chapter. Reba VIP plans?')){hide('modal');$('plans').scrollIntoView()}return}
+ readerIndex=idx;$('readerModal').style.display='block';renderReader();
+}
+async function renderReader(){
+ const ch=readerChapters[readerIndex];if(!ch)return;
+ $('readerBook').textContent=currentBook.title+(ch.episode_number?' • Episode '+ch.episode_number+': '+ch.episode_title:'');
+ $('readerTitle').textContent='Chapter '+ch.chapter_number+': '+ch.title;
+ $('readerText').textContent=ch.content||'';$('readerText').style.fontSize=readerFont+'px';
+ $('prevBtn').disabled=readerIndex===0;$('nextBtn').disabled=readerIndex===readerChapters.length-1;
+ $('readerModal').scrollTop=0;renderStars(0);loadLikesAndComments();
+ if(session){try{await ensureProfile();
+  await fetch(SUPABASE_URL+'/rest/v1/reading_progress?on_conflict=user_id,book_id',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({user_id:session.user.id,book_id:currentBook.id,chapter_id:ch.id,episode_id:ch.episode_id||null,progress_percent:Math.round((readerIndex+1)/readerChapters.length*100),last_read_at:new Date().toISOString()})});
+ }catch(e){}}
+}
+function moveReader(s){const n=readerIndex+s;if(n<0||n>=readerChapters.length)return;openReader(n)}
+function changeFont(s){readerFont=Math.min(30,Math.max(14,readerFont+s));$('readerText').style.fontSize=readerFont+'px'}
+function listenChapter(){
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(readerChapters[readerIndex].content||'');
+ u.lang=(currentBook.language||'rw')==='rw'?'rw-RW':(currentBook.language==='fr'?'fr-FR':'en-US');speechSynthesis.speak(u);
+}
+function renderStars(active){
+ $('ratingStars').innerHTML=[1,2,3,4,5].map(n=>`<button class="btn2" style="padding:8px 13px" onclick="rateBook(${n})">${n<=active?'⭐':'☆'} ${n}</button>`).join(' ');
+}
+async function rateBook(n){
+ if(!session){openAuth();return}
+ try{await ensureProfile();
+ const r=await fetch(SUPABASE_URL+'/rest/v1/book_ratings?on_conflict=user_id,book_id',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({user_id:session.user.id,book_id:currentBook.id,rating:n})});
+ if(!r.ok){const d=await r.json();throw new Error(d.message||r.status)}
+ renderStars(n);alert('Rating yawe: '+n+' ⭐');loadBooks();
+ }catch(e){alert('Error: '+e.message)}
+}
+async function loadLikesAndComments(){
+ const ch=readerChapters[readerIndex];if(!ch)return;
+ try{const likes=await api('chapter_likes?select=user_id&chapter_id=eq.'+ch.id);
+ const liked=!!(session&&likes.some(x=>x.user_id===session.user.id));
+ $('likeBtn').textContent=(liked?'❤️ Liked':'🤍 Like')+' • '+likes.length;$('likeBtn').dataset.liked=liked}catch(e){}
+ try{const comments=await api('comments?select=*&chapter_id=eq.'+ch.id+'&order=created_at.asc');
+ let names={};
+ if(comments.length){const ids=[...new Set(comments.map(c=>c.user_id))];
+ const p=await api('profiles?select=id,display_name&id=in.('+ids.join(',')+')').catch(()=>[]);p.forEach(x=>names[x.id]=x.display_name)}
+ $('commentList').innerHTML=comments.length?comments.map(c=>`<div class="comment"><b>${esc(names[c.user_id]||'Reader')}</b><br>${esc(c.body)}</div>`).join(''):'<p class="sub">Nta comment irahari.</p>';
+ }catch(e){$('commentList').innerHTML='Error: '+esc(e.message)}
+}
+async function toggleLike(){
+ if(!session){openAuth();return}const ch=readerChapters[readerIndex];
+ try{if($('likeBtn').dataset.liked==='true')await writeApi('chapter_likes?user_id=eq.'+session.user.id+'&chapter_id=eq.'+ch.id,'DELETE');
+ else await writeApi('chapter_likes','POST',{user_id:session.user.id,chapter_id:ch.id});loadLikesAndComments()}
+ catch(e){alert('Error: '+e.message)}
+}
+async function postComment(){
+ if(!session){openAuth();return}const body=$('commentInput').value.trim();if(!body)return;
+ try{await ensureProfile();await writeApi('comments','POST',{user_id:session.user.id,chapter_id:readerChapters[readerIndex].id,body});
+ $('commentInput').value='';loadLikesAndComments()}catch(e){alert('Error: '+e.message)}
+}
+
 function openEditor(mode,bookId,episodeId){
-  editor={mode:mode,bookId:bookId,episodeId:episodeId||null,chapterId:null};
-  const book=allBooks.find(b=>b.id===bookId);
-  document.getElementById('editorHeading').textContent=mode==='episode'?'🎬 Create a new episode':'✍️ Create Chapter';
-  document.getElementById('editorSub').textContent=book?book.title:'';
-  document.getElementById('eEpisodeTitle').style.display=mode==='episode'?'block':'none';
-  document.getElementById('eEpisodeCoverWrap').style.display=mode==='episode'?'block':'none';
-  document.getElementById('eEpisodeCover').value='';
-  document.getElementById('eEpisodeTitle').value='';document.getElementById('eTitle').value='';
-  document.getElementById('eContent').value='';document.getElementById('eNote').value='';
-  document.getElementById('ePremium').checked=false;document.getElementById('wordCount').textContent='0';
-  document.getElementById('editorMsg').textContent='';
-  document.getElementById('editorModal').style.display='block';
-  document.getElementById('editorModal').scrollTop=0;
+ editor={mode,bookId,episodeId:episodeId||null,chapterId:null};
+ $('editorHeading').textContent=mode==='episode'?'🎬 Episode Nshya':'✍️ Chapter Nshya';
+ $('editorSub').textContent=currentBook?currentBook.title:'';
+ $('eEpisodeTitle').style.display=mode==='episode'?'block':'none';
+ $('eEpisodeCoverWrap').style.display=mode==='episode'?'block':'none';
+ $('eEpisodeTitle').value='';$('eTitle').value='';$('eContent').value='';$('ePremium').checked=false;$('wordCount').textContent='0';$('editorMsg').textContent='';
+ $('editorModal').style.display='block';
 }
-function addChapter(bookId,episodeId){openEditor('chapter',bookId,episodeId);}
-function addEpisode(bookId){openEditor('episode',bookId,null);}
-function editChapter(idx){
-  const ch=readerChapters[idx];if(!ch)return;
-  editor={mode:'edit',bookId:currentBook.id,episodeId:ch.episode_id||null,chapterId:ch.id};
-  document.getElementById('editorHeading').textContent='✏️ Edit Chapter '+ch.chapter_number;
-  document.getElementById('editorSub').textContent=currentBook.title;
-  document.getElementById('eEpisodeTitle').style.display='none';
-  document.getElementById('eEpisodeCoverWrap').style.display='none';
-  document.getElementById('eTitle').value=ch.title||'';
-  document.getElementById('eContent').value=ch.content||'';
-  document.getElementById('eNote').value='';
-  document.getElementById('ePremium').checked=ch.is_free===false;
-  document.getElementById('wordCount').textContent=(ch.content||'').trim()?(ch.content||'').trim().split(/\s+/).length:0;
-  document.getElementById('editorMsg').textContent='';
-  document.getElementById('editorModal').style.display='block';
-  document.getElementById('editorModal').scrollTop=0;
+const addChapter=(b,e)=>openEditor('chapter',b,e);
+const addEpisode=b=>openEditor('episode',b,null);
+function chapterMenu(idx){
+ const ch=readerChapters[idx],choice=prompt('Chapter '+ch.chapter_number+': '+ch.title+'\n\n1 = ✏️ Edit\n2 = 🗑️ Delete');
+ if(choice==='1'){editor={mode:'edit',bookId:currentBook.id,episodeId:ch.episode_id||null,chapterId:ch.id};
+ $('editorHeading').textContent='✏️ Edit Chapter '+ch.chapter_number;$('editorSub').textContent=currentBook.title;
+ $('eEpisodeTitle').style.display='none';$('eEpisodeCoverWrap').style.display='none';
+ $('eTitle').value=ch.title||'';$('eContent').value=ch.content||'';$('ePremium').checked=ch.is_free===false;
+ $('editorModal').style.display='block'}
+ if(choice==='2')deleteChapter(idx);
 }
 async function deleteChapter(idx){
-  const ch=readerChapters[idx];if(!ch)return;
-  if(!confirm('Delete Chapter '+ch.chapter_number+': '+ch.title+'?\nThis cannot be undone.'))return;
-  try{
-    const data=await writeApi('chapters?id=eq.'+ch.id,'DELETE');
-    if(!data.length)throw new Error('No permission to delete');
-    alert('Chapter deleted 🗑️');
-    loadBooks();openBook(currentBook.id);
-  }catch(e){alert('Error: '+e.message);}
+ const ch=readerChapters[idx];if(!confirm('Siba Chapter '+ch.chapter_number+'?'))return;
+ try{const d=await writeApi('chapters?id=eq.'+ch.id,'DELETE');if(!d.length)throw new Error('No permission');
+ alert('Chapter yasibwe 🗑️');await loadBooks();openBook(currentBook.id)}catch(e){alert('Error: '+e.message)}
 }
-document.getElementById('eContent').addEventListener('input',e=>{
-  document.getElementById('wordCount').textContent=e.target.value.trim()?e.target.value.trim().split(/\s+/).length:0;
-});
+$('eContent').addEventListener('input',e=>$('wordCount').textContent=e.target.value.trim()?e.target.value.trim().split(/\s+/).length:0);
 async function saveEditor(isDraft){
-  const msg=document.getElementById('editorMsg');
-  const title=document.getElementById('eTitle').value.trim();
-  const text=document.getElementById('eContent').value.trim();
-  const note=document.getElementById('eNote').value.trim();
-  const epTitle=document.getElementById('eEpisodeTitle').value.trim();
-  const isPremium=document.getElementById('ePremium').checked;
-  if(editor.mode==='episode'&&!epTitle){msg.textContent='Fill Episode title';return;}
-  if(!title||!text){msg.textContent='Fill Chapter title and content';return;}
-  msg.textContent=isDraft?'Saving draft...':'Publishing...';
-  try{
-    await ensureFreshSession();
-    const status=isDraft?'draft':'published';
-    const fullText=note?text+'\n\n— Author note: '+note:text;
-    if(editor.mode==='edit'){
-      const data=await writeApi('chapters?id=eq.'+editor.chapterId,'PATCH',{title:title,content:fullText,word_count:text.split(/\s+/).length,status:status,is_free:!isPremium});
-      if(!data.length)throw new Error('No permission to edit');
-      document.getElementById('editorModal').style.display='none';
-      alert(isDraft?'Draft saved 💾':'Chapter updated ✏️🎉');
-      loadBooks();openBook(editor.bookId);return;
-    }
-    let episodeId=editor.episodeId;
-    if(editor.mode==='episode'){
-      const existing=await api('episodes?select=episode_number&book_id=eq.'+editor.bookId+'&order=episode_number.desc&limit=1');
-      const epNum=existing.length?existing[0].episode_number+1:1;
-      let epCoverUrl=null;
-      const epCoverFile=document.getElementById('eEpisodeCover').files[0];
-      if(epCoverFile){msg.textContent='Uploading episode cover...';epCoverUrl=await uploadCover(epCoverFile);}
-      const ep=await insertRow('episodes',{book_id:editor.bookId,episode_number:epNum,title:epTitle,slug:slug(epTitle),content:'',status:status,cover_url:epCoverUrl});
-      episodeId=ep.id;
-    }
-    const existingCh=await api('chapters?select=chapter_number&book_id=eq.'+editor.bookId+(episodeId?'&episode_id=eq.'+episodeId:'')+'&order=chapter_number.desc&limit=1');
-    const num=existingCh.length?existingCh[0].chapter_number+1:1;
-    await insertRow('chapters',{book_id:editor.bookId,episode_id:episodeId,chapter_number:num,title:title,content:fullText,word_count:text.split(/\s+/).length,status:status,is_free:!isPremium});
-    document.getElementById('editorModal').style.display='none';
-    alert(isDraft?'Draft saved 💾':'Published 🎉');
-    loadBooks();openBook(editor.bookId);
-  }catch(e){msg.textContent='Error: '+e.message;}
+ const title=$('eTitle').value.trim(),text=$('eContent').value.trim(),epTitle=$('eEpisodeTitle').value.trim();
+ if(editor.mode==='episode'&&!epTitle){$('editorMsg').textContent='Andika Episode title';return}
+ if(!title||!text){$('editorMsg').textContent='Andika Chapter title na content';return}
+ $('editorMsg').textContent='Saving…';
+ try{
+  const status=isDraft?'draft':'published',isFree=!$('ePremium').checked;
+  if(editor.mode==='edit'){
+   const d=await writeApi('chapters?id=eq.'+editor.chapterId,'PATCH',{title,content:text,word_count:text.split(/\s+/).length,status,is_free:isFree});
+   if(!d.length)throw new Error('No permission');
+  }else{
+   let episodeId=editor.episodeId;
+   if(editor.mode==='episode'){
+    const ex=await api('episodes?select=episode_number&book_id=eq.'+editor.bookId+'&order=episode_number.desc&limit=1');
+    let cover=null;const f=$('eEpisodeCover').files[0];if(f)cover=await uploadCover(f);
+    const ep=await insertRow('episodes',{book_id:editor.bookId,episode_number:ex.length?ex[0].episode_number+1:1,title:epTitle,slug:slug(epTitle),content:'',status,cover_url:cover});
+    episodeId=ep.id;
+   }
+   const ex=await api('chapters?select=chapter_number&book_id=eq.'+editor.bookId+(episodeId?'&episode_id=eq.'+episodeId:'')+'&order=chapter_number.desc&limit=1');
+   await insertRow('chapters',{book_id:editor.bookId,episode_id:episodeId,chapter_number:ex.length?ex[0].chapter_number+1:1,title,content:text,word_count:text.split(/\s+/).length,status,is_free:isFree});
+  }
+  hide('editorModal');alert(isDraft?'Draft yabitswe 💾':'Byatangajwe 🎉');await loadBooks();openBook(editor.bookId);
+ }catch(e){$('editorMsg').textContent='Error: '+e.message}
 }
-function closeModal(){document.getElementById('modal').style.display='none';}
+async function uploadChangeCover(e){
+ const f=e.target.files[0];if(!f||!currentBook)return;
+ try{alert('Uploading cover…');const url=await uploadCover(f);
+ const d=await writeApi('books?id=eq.'+currentBook.id,'PATCH',{cover_url:url});if(!d.length)throw new Error('No permission');
+ await loadBooks();alert('Cover yahinduwe 📸');openBook(currentBook.id)}catch(err){alert('Error: '+err.message)}
+ e.target.value='';
+}
+let changeEpisodeId=null;
+function pickEpisodeCover(id){changeEpisodeId=id;$('changeEpisodeCoverInput').click()}
+async function uploadEpisodeCover(e){
+ const f=e.target.files[0];if(!f)return;
+ try{alert('Uploading episode cover…');const url=await uploadCover(f);
+ const d=await writeApi('episodes?id=eq.'+changeEpisodeId,'PATCH',{cover_url:url});if(!d.length)throw new Error('No permission');
+ alert('Episode cover yahinduwe 🎬');openBook(currentBook.id)}catch(err){alert('Error: '+err.message)}
+ e.target.value='';
+}
+
 async function loadContest(){
-  try{
-    const data=await api('contests?select=*&status=eq.active&limit=1');
-    if(!data.length){document.getElementById('contestBox').innerHTML='No active contest.';return;}
-    const c=data[0];
-    document.getElementById('contestBox').innerHTML=`<h2>🏆 ${esc(c.title)}</h2><p>${esc(c.description||'')}</p><div class="prize">${Number(c.prize_pool_rwf||0).toLocaleString()} RWF</div><p><b>Ends:</b> ${new Date(c.ends_at).toLocaleDateString()}</p>`;
-  }catch(e){document.getElementById('contestBox').innerHTML='Contest error: '+esc(e.message);}
+ try{const d=await api('contests?select=*&status=eq.active&limit=1');
+ if(!d.length){$('contestBox').innerHTML='Nta contest ikora ubu.';return}
+ const c=d[0];$('contestBox').innerHTML=`<h2>🏆 ${esc(c.title)}</h2><p>${esc(c.description||'')}</p><div class="prize">${Number(c.prize_pool_rwf||0).toLocaleString()} RWF</div><p><b>Irangira:</b> ${new Date(c.ends_at).toLocaleDateString()}</p><br><button class="btn2" style="color:#111;border-color:#111" onclick="openWrite()">✍️ Injira mu Contest</button>`;
+ }catch(e){$('contestBox').innerHTML='Contest error: '+esc(e.message)}
 }
 async function loadPlans(){
-  try{
-    allPlans=await api('plans?select=*&is_active=eq.true&order=price_rwf.asc');
-    document.getElementById('planGrid').innerHTML=allPlans.map((p,i)=>`
-      <div class="plan ${i===allPlans.length-1?'popular':''}">
-        <h3>${esc(p.name)}</h3><div class="price">${Number(p.price_rwf).toLocaleString()} RWF</div>
-        <p class="meta">${p.duration_days} days of Premium</p><br>
-        <button class="btn" onclick="choosePlan('${p.id}')">Choose Plan</button>
-      </div>`).join('');
-  }catch(e){document.getElementById('planGrid').innerHTML='Plans error: '+esc(e.message);}
+ try{allPlans=await api('plans?select=*&is_active=eq.true&order=price_rwf.asc');
+ $('planGrid').innerHTML=allPlans.map((p,i)=>`<div class="plan ${i===allPlans.length-1?'pop':''}"><h3>${esc(p.name)}</h3><div class="price">${Number(p.price_rwf).toLocaleString()} RWF</div><p class="meta">${p.duration_days} iminsi ya VIP</p><br><button class="btn" onclick="choosePlan('${p.id}')">Hitamo Plan</button></div>`).join('');
+ }catch(e){$('planGrid').innerHTML='Plans error: '+esc(e.message)}
 }
-function choosePlan(planId){
-  if(!session){alert('Please Login first, then pay');openAuth();return;}
-  if(hasPremium){alert('👑 Premium already active until '+new Date(premiumUntil).toLocaleDateString());return;}
-  selectedPlan=allPlans.find(p=>p.id===planId);
-  document.getElementById('payPlanInfo').textContent=selectedPlan.name+' • '+Number(selectedPlan.price_rwf).toLocaleString()+' RWF • '+selectedPlan.duration_days+' days';
-  document.getElementById('payMsg').textContent='';
-  document.getElementById('payModal').style.display='block';
+function choosePlan(id){
+ if(!session){alert('Login ubanze');openAuth();return}
+ if(hasPremium){alert('👑 VIP isanzwe ikora');return}
+ selectedPlan=allPlans.find(p=>p.id===id);
+ $('payPlanInfo').textContent=selectedPlan.name+' • '+Number(selectedPlan.price_rwf).toLocaleString()+' RWF';
+ $('payModal').style.display='block';
 }
 async function submitPayment(){
-  const msg=document.getElementById('payMsg');
-  const phone=document.getElementById('payPhone').value.trim();
-  if(!selectedPlan){msg.textContent='Choose a plan first';return;}
-  if(phone.replace(/\D/g,'').length<9){msg.textContent='Enter correct phone number';return;}
-  msg.textContent='Sending...';document.getElementById('paySubmit').disabled=true;
-  try{
-    await ensureProfile();
-    await insertRow('payments',{user_id:session.user.id,plan_id:selectedPlan.id,amount:selectedPlan.price_rwf,currency:'RWF',provider:document.getElementById('payMethod').value,phone:phone,transaction_id:document.getElementById('payTx').value.trim()||null,status:'pending'});
-    document.getElementById('payModal').style.display='none';
-    alert('Payment received ✅\nPremium will open after approval. Thank you!');
-  }catch(e){msg.textContent='Error: '+e.message;}
-  document.getElementById('paySubmit').disabled=false;
+ const phone=$('payPhone').value.trim();
+ if(phone.replace(/\D/g,'').length<9){$('payMsg').textContent='Andika nomero nziza';return}
+ try{await ensureProfile();
+ await insertRow('payments',{user_id:session.user.id,plan_id:selectedPlan.id,amount:selectedPlan.price_rwf,currency:'RWF',provider:$('payMethod').value,phone,transaction_id:$('payTx').value.trim()||null,status:'pending'});
+ hide('payModal');alert('Kwishyura byakiriwe ✅ VIP izafunguka nyuma yo kwemezwa.')}
+ catch(e){$('payMsg').textContent='Error: '+e.message}
 }
-async function loadMyProfile(){
-  if(!session||!session.user){updateAuthBtn();return;}
-  try{await ensureProfile();const d=await api('profiles?select=*&id=eq.'+session.user.id);myProfile=d[0]||null;}catch(e){}
-  updateAuthBtn();
+
+async function loadNotificationsCount(){
+ if(!session){$('bellCount').style.display='none';return}
+ try{const d=await api('notifications?select=id&user_id=eq.'+session.user.id+'&is_read=eq.false');
+ $('bellCount').textContent=d.length;$('bellCount').style.display=d.length?'flex':'none'}catch(e){}
 }
+async function openNotifications(){
+ if(!session){openAuth();return}
+ $('notifModal').style.display='block';$('notifList').innerHTML='Loading…';
+ try{const d=await api('notifications?select=*&user_id=eq.'+session.user.id+'&order=created_at.desc&limit=30');
+ $('notifList').innerHTML=d.length?d.map(n=>`<div class="notif ${n.is_read?'':'unread'}" onclick="openNotif('${n.id}','${n.book_id||''}')"><b>${esc(n.title)}</b><br>${esc(n.body||'')}</div>`).join(''):'<p class="sub">Nta notification.</p>';
+ }catch(e){$('notifList').innerHTML='Error: '+esc(e.message)}
+}
+async function openNotif(id,bookId){
+ try{await writeApi('notifications?id=eq.'+id,'PATCH',{is_read:true})}catch(e){}
+ loadNotificationsCount();hide('notifModal');if(bookId)openBook(bookId);
+}
+
 function updateAuthBtn(){
-  const wrap=document.getElementById('profileWrap');if(!wrap)return;
-  if(!session||!session.user){wrap.innerHTML='<button class="btn" onclick="openAuth()">Login</button>';return;}
-  const name=(myProfile&&myProfile.display_name)||session.user.user_metadata?.full_name||session.user.email.split('@')[0];
-  const avatar=(myProfile&&myProfile.avatar_url)?'<img src="'+esc(myProfile.avatar_url)+'">':'<div class="avatarInit">'+esc(name.charAt(0).toUpperCase())+'</div>';
-  wrap.innerHTML='<button class="profileBtn" onclick="toggleProfileMenu(event)">'+avatar+'<span>'+esc(name)+'</span> ▾</button>'+
-    '<div class="profileMenu" id="profileMenu"><div class="email">'+esc(session.user.email)+'</div>'+
-    '<a href="profile.html">👤 My Profile</a><a href="profile.html">⚙️ Settings</a>'+
-    '<a href="library.html">🔖 My Library</a><a href="#plans">👑 Premium</a>'+
-    '<button onclick="logout()">🚪 Logout</button></div>';
+ const w=$('profileWrap');
+ if(!session||!session.user){w.innerHTML='<button class="btn" onclick="openAuth()">Login</button>';return}
+ const name=myProfile?.display_name||session.user.user_metadata?.full_name||session.user.email.split('@')[0];
+ const av=myProfile?.avatar_url?`<img src="${esc(myProfile.avatar_url)}">`:`<div class="avatarInit">${esc(name[0].toUpperCase())}</div>`;
+ w.innerHTML=`<button class="profileBtn" onclick="event.stopPropagation();$('profileMenu').classList.toggle('open')">${av}<span>${esc(name)}</span>▾</button>
+ <div class="profileMenu" id="profileMenu"><a href="profile.html">👤 Profile</a><a href="library.html">🔖 Library</a><a href="#plans">👑 VIP</a><button onclick="logout()">🚪 Logout</button></div>`;
 }
-function toggleProfileMenu(e){e.stopPropagation();const m=document.getElementById('profileMenu');if(m)m.classList.toggle('open');}
-document.addEventListener('click',function(){const m=document.getElementById('profileMenu');if(m)m.classList.remove('open');});
-function logout(){localStorage.removeItem('wguard_session');session=null;myProfile=null;hasPremium=false;updateAuthBtn();loadPremium();loadBooks();loadNotificationsCount();alert('Logged out');}
-function openAuth(){if(session)return;document.getElementById('authModal').style.display='block';}
+document.addEventListener('click',()=>{const m=$('profileMenu');if(m)m.classList.remove('open')});
+async function loadMyProfile(){
+ if(session){try{await ensureProfile();const d=await api('profiles?select=*&id=eq.'+session.user.id);myProfile=d[0]||null}catch(e){}}
+ updateAuthBtn();
+}
+function logout(){localStorage.removeItem('wguard_session');session=null;myProfile=null;hasPremium=false;updateAuthBtn();loadPremium();loadNotificationsCount();alert('Wasohotse')}
+function openAuth(){if(!session)$('authModal').style.display='block'}
 function toggleAuth(e){
-  e.preventDefault();authMode=authMode==='login'?'signup':'login';
-  document.getElementById('authTitle').textContent=authMode==='login'?'Login':'Sign Up';
-  document.getElementById('authSubmit').textContent=authMode==='login'?'Login':'Create Account';
-  document.getElementById('authName').style.display=authMode==='signup'?'block':'none';
-  document.getElementById('authSwitch').textContent=authMode==='login'?'Sign Up':'Login';
-  document.getElementById('authSwitchText').textContent=authMode==='login'?'No account?':'Already have account?';
+ e.preventDefault();authMode=authMode==='login'?'signup':'login';
+ $('authTitle').textContent=authMode==='login'?'Login':'Sign Up';
+ $('authSubmit').textContent=authMode==='login'?'Login':'Fungura Konti';
+ $('authName').style.display=authMode==='signup'?'block':'none';
+ $('authSwitch').textContent=authMode==='login'?'Sign Up':'Login';
+ $('authSwitchText').textContent=authMode==='login'?'Nta konti ufite?':'Usanzwe ufite konti?';
 }
 async function submitAuth(){
-  const email=document.getElementById('authEmail').value.trim();
-  const pw=document.getElementById('authPass').value;
-  const name=document.getElementById('authName').value.trim();
-  const msg=document.getElementById('authMsg');msg.textContent='Please wait...';
-  const url=authMode==='signup'?SUPABASE_URL+'/auth/v1/signup':SUPABASE_URL+'/auth/v1/token?grant_type='+'pass'+'word';
-  const body={email:email};body['pass'+'word']=pw;
-  if(authMode==='signup')body.data={full_name:name};
-  try{
-    const res=await fetch(url,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const data=await res.json();
-    if(!res.ok){msg.textContent=data.msg||data.message||data.error_description||'Error, try again';return;}
-    if(data.access_token){
-      session=data;localStorage.setItem('wguard_session',JSON.stringify(data));
-      document.getElementById('authModal').style.display='none';
-      alert('Welcome to W.Guard Books 🎉');
-      await loadMyProfile();loadPremium();loadBooks();loadNotificationsCount();
-    }else{
-      msg.textContent='Account created. Now Login.';authMode='login';
-      document.getElementById('authTitle').textContent='Login';
-      document.getElementById('authSubmit').textContent='Login';
-      document.getElementById('authName').style.display='none';
-    }
-  }catch(e){msg.textContent='Network error: '+e.message;}
+ const email=$('authEmail').value.trim(),pw=$('authPass').value,name=$('authName').value.trim();
+ $('authMsg').textContent='Tegereza…';
+ const url=authMode==='signup'?SUPABASE_URL+'/auth/v1/signup':SUPABASE_URL+'/auth/v1/token?grant_type='+'pass'+'word';
+ const body={email};body['pass'+'word']=pw;if(authMode==='signup')body.data={full_name:name};
+ try{const r=await fetch(url,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok){$('authMsg').textContent=d.msg||d.message||d.error_description||'Error';return}
+ if(d.access_token){session=d;localStorage.setItem('wguard_session',JSON.stringify(d));hide('authModal');alert('Murakaza neza muri W.Guard Empire 🎉');
+ await loadMyProfile();await loadPremium();loadNotificationsCount();loadBooks()}
+ else $('authMsg').textContent='Konti yafunguwe. Ubu Login.';
+ }catch(e){$('authMsg').textContent='Network error: '+e.message}
 }
-function openWrite(){
-  if(!session){alert('Please Login first to publish');openAuth();return;}
-  document.getElementById('writeModal').style.display='block';
-}
+function openWrite(){if(!session){alert('Login ubanze');openAuth();return}$('writeModal').style.display='block'}
 function updateWriteForm(){
-  const isSeries=document.getElementById('wType').value==='series';
-  document.getElementById('wEpisodeTitle').style.display=isSeries?'block':'none';
-  document.getElementById('wTitle').placeholder=isSeries?'Series title *':'Book title *';
-  document.getElementById('publishBtn').textContent=isSeries?'Publish Series 🚀':'Publish Book 🚀';
-}
-async function insertRow(table,row){
-  const data=await writeApi(table,'POST',row);
-  return data[0];
-}
-async function ensureProfile(){
-  await ensureFreshSession();
-  if(!session||!session.user)return;
-  const displayName=session.user.user_metadata?.full_name||session.user.email.split('@')[0];
-  await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json','Prefer':'resolution=ignore-duplicates'},body:JSON.stringify({id:session.user.id,full_name:displayName,username:session.user.email.split('@')[0]+'_'+session.user.id.slice(0,6),email:session.user.email})}).catch(()=>{});
-  await fetch(SUPABASE_URL+'/rest/v1/profiles',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json','Prefer':'resolution=ignore-duplicates'},body:JSON.stringify({id:session.user.id,display_name:displayName,role:'reader'})}).catch(()=>{});
+ const s=$('wType').value==='series';$('wEpisodeTitle').style.display=s?'block':'none';
+ $('wTitle').placeholder=s?'Umutwe wa Series *':"Umutwe w'igitabo *";
+ $('publishBtn').textContent=s?'Tangaza Series 🚀':'Tangaza Igitabo 🚀';
 }
 async function publishBook(){
-  const msg=document.getElementById('writeMsg');
-  const type=document.getElementById('wType').value;
-  const title=document.getElementById('wTitle').value.trim();
-  const author=document.getElementById('wAuthor').value.trim();
-  const content=document.getElementById('wContent').value.trim();
-  if(!title||!author||!content){msg.textContent='Fill title, Author name, and Chapter 1';return;}
-  msg.textContent='Publishing...';document.getElementById('publishBtn').disabled=true;
-  try{
-    await ensureProfile();
-    const coverFile=document.getElementById('wCover').files[0];
-    let coverUrl=null;
-    if(coverFile){msg.textContent='Uploading cover...';coverUrl=await uploadCover(coverFile);}
-    const book=await insertRow('books',{title:title,author_name:author,author_id:session.user.id,book_type:type,cover_url:coverUrl,description:document.getElementById('wDesc').value.trim(),language:document.getElementById('wLang').value,is_premium:false,status:'published',total_chapters:1});
-    let episodeId=null;
-    if(type==='series'){
-      const epTitle=document.getElementById('wEpisodeTitle').value.trim()||'Episode 1';
-      const ep=await insertRow('episodes',{book_id:book.id,episode_number:1,title:epTitle,slug:slug(epTitle),content:'',status:'published',cover_url:coverUrl});
-      episodeId=ep.id;
-    }
-    await insertRow('chapters',{book_id:book.id,episode_id:episodeId,chapter_number:1,title:document.getElementById('wChapterTitle').value.trim()||'Chapter 1',content:content,status:'published',is_free:true});
-    msg.textContent='Published 🎉';
-    document.getElementById('writeModal').style.display='none';
-    alert(type==='series'?'Your Series is live 🎬':'Your book is live 🎉');
-    setTab(type);loadBooks();document.getElementById('books').scrollIntoView();
-  }catch(e){msg.textContent='Error: '+e.message;}
-  document.getElementById('publishBtn').disabled=false;
+ const type=$('wType').value,title=$('wTitle').value.trim(),author=$('wAuthor').value.trim(),content=$('wContent').value.trim();
+ if(!title||!author||!content){$('writeMsg').textContent='Uzuza umutwe, umwanditsi, Chapter 1';return}
+ $('writeMsg').textContent='Bitangazwa…';$('publishBtn').disabled=true;
+ try{await ensureProfile();let cover=null;const f=$('wCover').files[0];if(f)cover=await uploadCover(f);
+ const book=await insertRow('books',{title,author_name:author,author_id:session.user.id,book_type:type,genre:$('wGenre').value,cover_url:cover,description:$('wDesc').value.trim(),language:$('wLang').value,is_premium:false,status:'published',total_chapters:1});
+ let episodeId=null;
+ if(type==='series'){const t=$('wEpisodeTitle').value.trim()||'Episode 1';
+ const ep=await insertRow('episodes',{book_id:book.id,episode_number:1,title:t,slug:slug(t),content:'',status:'published',cover_url:cover});episodeId=ep.id}
+ await insertRow('chapters',{book_id:book.id,episode_id:episodeId,chapter_number:1,title:$('wChapterTitle').value.trim()||'Chapter 1',content,status:'published',is_free:true});
+ hide('writeModal');alert('Inkuru yawe iri live 🎉');setTab(type);await loadBooks();$('books').scrollIntoView();
+ }catch(e){$('writeMsg').textContent='Error: '+e.message}
+ $('publishBtn').disabled=false;
 }
+
 (async function init(){
-  document.getElementById('search').value='';
-  await ensureFreshSession();
-  await loadMyProfile();
-  await loadPremium();
-  loadNotificationsCount();
-  loadBooks().then(()=>{
-    const bookId=new URLSearchParams(location.search).get('book');
-    if(bookId&&allBooks.some(b=>b.id===bookId))openBook(bookId);
-  });
-  loadContest();
-  loadPlans();
+ renderGenres();await fresh();await loadMyProfile();await loadPremium();loadNotificationsCount();
+ await loadBooks();loadContest();loadPlans();
+ const id=new URLSearchParams(location.search).get('book');if(id)openBook(id);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
-</script>
-</body>
-</html>
+</script></body></html>
