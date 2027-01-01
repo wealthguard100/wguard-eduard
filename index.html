@@ -67,7 +67,7 @@ footer{text-align:center;color:#888;padding:35px 5% 20px;line-height:2}
 <section id="contest"><div class="contest" id="contestBox">Loading contest…</div></section>
 <section id="plans"><h2>👑 W.Guard VIP / Premium</h2><p class="sub" id="planSub">Fungura chapters zose za Premium.</p><div class="plans" id="planGrid">Loading plans…</div></section>
 
-<footer>W.Guard Empire © 2026 v200<br><a href="library.html">Library</a> · <a href="profile.html">Profile</a> · <a href="#plans">VIP</a></footer>
+<footer>W.Guard Empire © 2026 v201<br><a href="library.html">Library</a> · <a href="profile.html">Profile</a> · <a href="#plans">VIP</a></footer>
 
 <nav class="bottomNav"><a href="index.html">🏠<br>Ahabanza</a><button onclick="openSearch()">🔍<br>Shakisha</button><button onclick="openWrite()">✍️<br>Andika</button><a href="library.html">🔖<br>Library</a><a href="profile.html">👤<br>Profile</a></nav>
 
@@ -82,7 +82,8 @@ footer{text-align:center;color:#888;padding:35px 5% 20px;line-height:2}
 <div class="modal" id="authModal" style="z-index:110"><div class="box" style="max-width:450px"><button class="close" onclick="hide('authModal')">✕</button><h2 id="authTitle">Login</h2><p class="sub">Murakaza neza muri W.Guard Empire</p>
 <input class="input" id="authName" placeholder="Amazina yose" style="display:none"><input class="input" id="authEmail" type="email" placeholder="Email"><input class="input" id="authPass" type="password" placeholder="Password">
 <button class="btn" style="width:100%" id="authSubmit" onclick="submitAuth()">Login</button>
-<p style="text-align:center;margin-top:16px;color:#aaa"><span id="authSwitchText">Nta konti ufite?</span> <a href="#" onclick="toggleAuth(event)" id="authSwitch">Sign Up</a></p><p id="authMsg" style="text-align:center;color:#f5c542;margin-top:12px"></p></div></div>
+<p style="text-align:center;margin-top:14px"><a href="#" onclick="forgotPassword(event)" style="font-weight:bold">Wibagiwe password?</a></p>
+<p style="text-align:center;margin-top:14px;color:#aaa"><span id="authSwitchText">Nta konti ufite?</span> <a href="#" onclick="toggleAuth(event)" id="authSwitch">Sign Up</a></p><p id="authMsg" style="text-align:center;color:#f5c542;margin-top:12px"></p></div></div>
 
 <div class="modal" id="payModal" style="z-index:110"><div class="box" style="max-width:500px"><button class="close" onclick="hide('payModal')">✕</button><h2>👑 Kwishyura VIP</h2><p class="sub" id="payPlanInfo"></p>
 <div class="payBox">Ohereza amafaranga kuri:<br>MTN MoMo: <b>0795 431 925</b><br>Airtel Money: <b>0738 977 665</b><br>Izina: <b>Eduard BYIRINGIRO</b></div>
@@ -140,6 +141,37 @@ const hide=id=>$(id).style.display='none';
 const isOwner=b=>!!(session&&session.user&&b&&session.user.id===b.author_id);
 const isLocked=(ch,b)=>ch.is_free===false&&!hasPremium&&!isOwner(b);
 const isNew=b=>(Date.now()-new Date(b.created_at).getTime())<7*864e5;
+
+async function handleRecovery(){
+ const h=new URLSearchParams(location.hash.slice(1));
+ if(h.get('error')){history.replaceState(null,'',location.pathname);alert('Reset link yarangiye cyangwa yakoreshejwe. Kanda Wibagiwe password, ukoreshe email nshya gusa.');return}
+ if(h.get('type')!=='recovery')return;
+ const token=h.get('access_token');if(!token){alert('Reset link yarangiye. Saba indi nshya.');return}
+ const p1=prompt('Andika password NSHYA (nibura inyuguti 6):');
+ if(!p1||p1.length<6){alert('Password ni ngufi. Kanda link ya email ukundi.');return}
+ const p2=prompt('Subiramo password nshya:');
+ if(p1!==p2){alert('Password ntizihuye. Kanda link ya email ukundi.');return}
+ try{
+  const r=await fetch(SUPABASE_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({password:p1})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.msg||d.message||'Byanze');
+  session={access_token:token,refresh_token:h.get('refresh_token'),token_type:h.get('token_type')||'bearer',expires_in:Number(h.get('expires_in')||3600),expires_at:Math.floor(Date.now()/1000)+Number(h.get('expires_in')||3600),user:d};
+  localStorage.setItem('wguard_session',JSON.stringify(session));
+  history.replaceState(null,'',location.pathname);
+  alert('Password yahinduwe ✅ Ubu winjiye muri konti yawe.');
+ }catch(e){alert('Byanze: '+e.message+'. Saba reset link nshya.')}
+}
+async function forgotPassword(e){
+ e.preventDefault();
+ const email=$('authEmail').value.trim();
+ if(!email){$('authMsg').textContent='Andika email yawe ubanza, hanyuma ukande Wibagiwe password';return}
+ $('authMsg').textContent='Email yo guhindura password yoherezwa…';
+ try{
+  const redirect=encodeURIComponent(location.origin+location.pathname);
+  const r=await fetch(SUPABASE_URL+'/auth/v1/recover?redirect_to='+redirect,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.msg||d.message||'Error '+r.status)}
+  $('authMsg').textContent='✅ Email yoherejwe. Fungura email NSHYA, ukande link rimwe gusa.';
+ }catch(err){$('authMsg').textContent='Error: '+err.message}
+}
 
 async function refreshSession(){
  if(!session||!session.refresh_token)return false;
@@ -525,7 +557,7 @@ async function publishBook(){
 }
 
 (async function init(){
- renderGenres();await fresh();await loadMyProfile();await loadPremium();loadNotificationsCount();
+ renderGenres();await handleRecovery();await fresh();await loadMyProfile();await loadPremium();loadNotificationsCount();
  await loadBooks();loadContest();loadPlans();
  const id=new URLSearchParams(location.search).get('book');if(id)openBook(id);
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
