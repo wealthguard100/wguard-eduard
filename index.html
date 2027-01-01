@@ -180,7 +180,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 
 <input type="file" id="changeCoverInput" accept="image/*" style="display:none" onchange="uploadChangeCover(event)">
 <input type="file" id="changeEpisodeCoverInput" accept="image/*" style="display:none" onchange="uploadEpisodeCover(event)">
-<footer>W.Guard Books © 2026 v101. Built for Rwandan writers and readers.</footer>
+<footer>W.Guard Books © 2026 v102. Built for Rwandan writers and readers.</footer>
 <div class="modal" id="modal" style="z-index:50"><div class="box"><button class="close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
 
 <script>
@@ -335,6 +335,30 @@ async function uploadEpisodeCover(e){
   }catch(err){alert('Error: '+err.message);}
   e.target.value='';
 }
+let followingAuthor=false;
+async function loadFollowState(authorId){
+  const btn=document.getElementById('followBtn');if(!btn||!session)return;
+  try{
+    const d=await api('follows?select=follower_id&follower_id=eq.'+session.user.id+'&following_id=eq.'+authorId);
+    followingAuthor=d.length>0;
+    btn.textContent=followingAuthor?'✅ Following Author':'🔔 Follow Author';
+  }catch(e){btn.textContent='🔔 Follow Author';}
+}
+async function toggleFollow(authorId){
+  if(!session){alert('Login first to follow author');openAuth();return;}
+  if(session.user.id===authorId){alert('You cannot follow yourself');return;}
+  try{
+    await ensureProfile();
+    if(followingAuthor){
+      await writeApi('follows?follower_id=eq.'+session.user.id+'&following_id=eq.'+authorId,'DELETE');
+      alert('Unfollowed author');
+    }else{
+      await insertRow('follows',{follower_id:session.user.id,following_id:authorId});
+      alert('Following author 🔔 New chapters will notify you');
+    }
+    loadFollowState(authorId);
+  }catch(e){alert('Error: '+e.message);}
+}
 async function loadBooks(){
   try{
     allBooks=await api('books?select=*,chapters(count),episodes(count)&status=eq.published&chapters.status=eq.published&episodes.status=eq.published&order=created_at.desc');
@@ -385,6 +409,7 @@ async function openBook(id){
     let html=book.cover_url?`<img class="bookCover" src="${esc(book.cover_url)}">`:'';
     html+=`<h2>${esc(book.title)}</h2><p class="sub">By <span onclick="location.href='author.html?id=${book.author_id}'" style="color:#f5c542;cursor:pointer">${esc(book.author_name||'W.Guard Writer')}</span></p><p style="line-height:1.7">${esc(book.description||'')}</p>`;
     if(session)html+=`<br><button class="btn2" onclick="saveBook('${book.id}')">🔖 Save to Library</button> `;
+    if(session&&book.author_id&&!isOwner(book))html+=`<button class="btn2" id="followBtn" onclick="toggleFollow('${book.author_id}')">🔔 Follow Author</button> `;
     if(isOwner(book)){
       html+=`<br><button class="btn2" onclick="pickChangeCover()">Change Cover 📸</button> `;
       html+=book.book_type==='series'?`<button class="btn" onclick="addEpisode('${book.id}')">New Episode +</button>`:`<button class="btn" onclick="addChapter('${book.id}',null)">New Chapter +</button>`;
@@ -406,6 +431,7 @@ async function openBook(id){
       chapters.forEach(ch=>{const idx=readerChapters.length;readerChapters.push(ch);html+=chapterRow(ch,book,idx);});
     }
     content.innerHTML=html;
+    if(session&&book.author_id&&!isOwner(book))loadFollowState(book.author_id);
   }catch(e){content.innerHTML+='<p>Error: '+esc(e.message)+'</p>';}
 }
 async function saveBook(bookId){
