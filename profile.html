@@ -2,78 +2,133 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Profile - W.Guard Books</title>
+<meta name="theme-color" content="#0b0b0f">
 <style>
-body{margin:0;font-family:Arial;background:#0b0b0f;color:#fff}
-.wrap{max-width:520px;margin:auto;padding:24px}
-.card{background:#15151d;border:1px solid #333;border-radius:18px;padding:24px}
-.avatarBox{width:110px;height:110px;border-radius:50%;background:#f5c542;color:#111;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;margin:auto;overflow:hidden}
-.avatarBox img{width:100%;height:100%;object-fit:cover}
-label{display:block;margin:16px 0 6px;color:#ccc}
-input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #333;background:#1e1e28;color:#fff;font-size:16px}
-button{width:100%;padding:14px;margin-top:20px;border:0;border-radius:12px;background:#f5c542;color:#111;font-weight:900;cursor:pointer}
-a{color:#f5c542}.muted{color:#aaa;text-align:center}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b0b0f;color:#fff}
+.wrap{max-width:1100px;margin:auto;padding:24px}a{color:#f5c542;text-decoration:none}.muted{color:#aaa;line-height:1.6}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.profile{text-align:center;background:linear-gradient(160deg,#1b1b27,#111118);border:1px solid #333;border-radius:24px;padding:36px 24px;margin:22px 0}
+.avatar{width:124px;height:124px;border-radius:50%;background:#f5c542;color:#111;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:900;margin:auto;overflow:hidden;border:4px solid #f5c542;cursor:pointer}
+.avatar img{width:100%;height:100%;object-fit:cover}h1{margin:16px 0 4px}.role{color:#f5c542;font-weight:900;text-transform:capitalize}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.stat{background:#0b0b0f;border:1px solid #2b2b38;border-radius:16px;padding:14px 20px;min-width:125px}.stat b{display:block;color:#f5c542;font-size:24px}
+.btn{background:#f5c542;color:#111;border:0;padding:13px 26px;border-radius:30px;font-weight:900;cursor:pointer;margin:6px}
+.btn.ghost{background:transparent;color:#f5c542;border:2px solid #f5c542}.btn.red{background:#ef4444;color:#fff}
+.card{background:#15151d;border:1px solid #262633;border-radius:20px;padding:22px;margin:18px 0}
+.input{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#1e1e28;color:#fff;margin:8px 0;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:22px;margin-top:20px}
+.book{background:#17171f;border:1px solid #262633;border-radius:18px;overflow:hidden;cursor:pointer}.book:hover{border-color:#f5c542}
+.cover{height:260px;background:linear-gradient(160deg,#f5c542,#7a5410);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#111;font-size:25px;font-weight:900;position:relative}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:10px;left:10px;z-index:2;background:#f5c542;color:#111;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900}
+.info{padding:16px}.meta{color:#aaa;font-size:14px;line-height:1.6}.empty{background:#15151d;border:1px solid #262633;border-radius:20px;padding:30px;text-align:center;color:#aaa}
+@media(max-width:600px){.wrap{padding:16px}.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.cover{height:220px}}
 </style></head><body><div class="wrap">
-<p><a href="index.html">← Back to books</a></p>
-<div class="card"><h2 style="text-align:center">⚙️ My Profile</h2>
-<div class="avatarBox" id="avatarBox">👤</div>
-<p class="muted" id="emailText"></p><p class="muted" id="roleText"></p>
-<label>Profile photo</label><input type="file" id="photoInput" accept="image/*">
-<label>Display name</label><input id="nameInput" maxlength="60" placeholder="Your name">
-<label>Bio</label><textarea id="bioInput" rows="4" maxlength="300" placeholder="Tell readers about yourself..."></textarea>
-<button id="saveBtn">Save Profile</button><p class="muted" id="msgText"></p>
-</div></div>
+<div class="top"><a href="index.html">← Back to books</a><span><a href="library.html">🔖 Library</a> &nbsp; <a href="ai.html">🤖 EDguard AI</a></span></div>
+<div class="profile" id="profileBox">Loading profile...</div>
+<div class="card"><h2>✏️ Edit Profile</h2>
+<label class="muted">Display name</label><input class="input" id="nameInput" placeholder="Display name">
+<label class="muted">Bio</label><textarea class="input" id="bioInput" rows="4" placeholder="Tell readers about you..."></textarea>
+<button class="btn" onclick="saveProfile()">Save Profile</button>
+<button class="btn ghost" onclick="avatarFile.click()">📸 Change Avatar</button>
+<input id="avatarFile" type="file" accept="image/*" hidden onchange="uploadAvatar(event)">
+<p id="msg" class="muted"></p></div>
+<h2>📚 My Books</h2><div class="grid" id="grid">Loading...</div>
+<div style="text-align:center;margin:34px"><button class="btn red" onclick="logout()">🚪 Logout</button></div>
+</div>
 <script>
 const SUPABASE_URL='https://twmewtaecjaixolebpiy.supabase.co';
 const SUPABASE_KEY='sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV';
-let session=null;
-try{session=JSON.parse(localStorage.getItem('wguard_session')||'null')}catch(e){}
-if(!session||!session.user){location.href='index.html';}
-const headers={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'};
+let session=null;try{session=JSON.parse(localStorage.getItem('wguard_session')||'null')}catch(e){}
+if(!session?.user)location.href='index.html';
 const $=id=>document.getElementById(id);
-let avatarUrl='';
-function showAvatar(){
-  $('avatarBox').innerHTML=avatarUrl?'<img src="'+avatarUrl+'">':'👤';
+const headers=()=>({'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'});
+const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let profile=null,books=[];
+async function api(path){
+ const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:headers()});
+ const d=await r.json().catch(()=>[]);
+ if(!r.ok)throw new Error(d.message||d.hint||'Error '+r.status);
+ return d;
 }
+async function count(path){try{return (await api(path)).length}catch(e){return 0}}
 async function loadProfile(){
-  $('emailText').textContent=session.user.email||'';
-  const r=await fetch(SUPABASE_URL+'/rest/v1/profiles?select=*&id=eq.'+session.user.id,{headers});
-  const d=await r.json();
-  if(!r.ok||!d.length){$('msgText').textContent='Profile not found. Go back, refresh home page, return here.';return;}
-  const p=d[0];
-  $('nameInput').value=p.display_name||'';
-  $('bioInput').value=p.bio||'';
-  avatarUrl=p.avatar_url||'';
-  showAvatar();
-  $('roleText').textContent='Role: '+(p.role||'reader');
+ try{
+  let p=await api('profiles?select=*&id=eq.'+session.user.id);
+  if(!p.length){
+   const name=session.user.user_metadata?.full_name||session.user.email.split('@')[0];
+   const r=await fetch(SUPABASE_URL+'/rest/v1/profiles',{method:'POST',headers:{...headers(),'Prefer':'return=representation'},
+   body:JSON.stringify({id:session.user.id,display_name:name,role:'reader',avatar_url:session.user.user_metadata?.avatar_url||null})});
+   p=await r.json();
+  }
+  profile=p[0];
+  books=await api('trending_books?select=*&author_id=eq.'+session.user.id+'&order=created_at.desc').catch(()=>
+   api('books?select=*&author_id=eq.'+session.user.id+'&order=created_at.desc'));
+  const [followers,following,saved,subs,isAdmin]=await Promise.all([
+   count('follows?select=follower_id&following_id=eq.'+session.user.id),
+   count('follows?select=following_id&follower_id=eq.'+session.user.id),
+   count('saved_books?select=id&user_id=eq.'+session.user.id),
+   api('subscriptions?select=*&user_id=eq.'+session.user.id+'&status=eq.active&ends_at=gt.'+new Date().toISOString()).catch(()=>[]),
+   fetch(SUPABASE_URL+'/rest/v1/rpc/is_admin',{method:'POST',headers:headers(),body:'{}'}).then(r=>r.json()).catch(()=>false)
+  ]);
+  const views=books.reduce((a,b)=>a+Number(b.views_count||0),0);
+  $('profileBox').innerHTML=`
+  <div class="avatar" onclick="avatarFile.click()">${profile.avatar_url?`<img src="${esc(profile.avatar_url)}">`:esc((profile.display_name||'W')[0].toUpperCase())}</div>
+  <h1>${esc(profile.display_name||'W.Guard Reader')}</h1>
+  <div class="role">${esc(profile.role||'reader')}${subs.length?' • 👑 VIP until '+new Date(subs[0].ends_at).toLocaleDateString():''}</div>
+  <p class="muted">${esc(session.user.email)}<br>${esc(profile.bio||'No bio yet.')}</p>
+  <div class="stats">
+  <div class="stat"><b>${books.length}</b>My Books</div>
+  <div class="stat"><b>${views.toLocaleString()}</b>Reads</div>
+  <div class="stat"><b>${followers}</b>Followers</div>
+  <div class="stat"><b>${following}</b>Following</div>
+  <div class="stat"><b>${saved}</b>Saved</div>
+  </div>
+  <a class="btn" href="author.html?id=${session.user.id}" style="text-decoration:none">👁 Public Author Page</a>
+  <a class="btn ghost" href="library.html" style="text-decoration:none">🔖 My Library</a>
+  ${isAdmin===true?'<a class="btn" href="admin.html" style="text-decoration:none">👑 Admin</a>':''}`;
+  $('nameInput').value=profile.display_name||'';
+  $('bioInput').value=profile.bio||'';
+  renderBooks();
+ }catch(e){$('profileBox').innerHTML='<div class="empty">Error: '+esc(e.message)+'<br><button class="btn" onclick="loadProfile()">Retry</button></div>'}
 }
-$('photoInput').onchange=()=>{
-  const f=$('photoInput').files[0];if(!f)return;
-  const img=new Image();
-  img.onload=()=>{
-    const c=document.createElement('canvas');
-    const s=Math.min(256,img.width);
-    c.width=s;c.height=Math.round(s*img.height/img.width);
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    avatarUrl=c.toDataURL('image/jpeg',0.8);showAvatar();
-  };
-  img.src=URL.createObjectURL(f);
-};
-$('saveBtn').onclick=async()=>{
-  const displayName=$('nameInput').value.trim();
-  if(!displayName){$('msgText').textContent='Enter display name';return;}
-  $('msgText').textContent='Saving...';$('saveBtn').disabled=true;
-  try{
-    const r=await fetch(SUPABASE_URL+'/rest/v1/profiles?id=eq.'+session.user.id,{
-      method:'PATCH',
-      headers:{...headers,'Prefer':'return=representation'},
-      body:JSON.stringify({display_name:displayName,bio:$('bioInput').value.trim(),avatar_url:avatarUrl})
-    });
-    const d=await r.json();
-    if(!r.ok)throw new Error(d.message||d.hint||'Error '+r.status);
-    if(!d.length)throw new Error('Not saved: no permission');
-    $('msgText').textContent='✅ Profile saved';
-  }catch(e){$('msgText').textContent='Error: '+e.message;}
-  $('saveBtn').disabled=false;
-};
+function renderBooks(){
+ $('grid').innerHTML=books.length?books.map(b=>`
+ <div class="book" onclick="location.href='index.html?book=${b.id}'">
+ <div class="cover"><span class="tag">${b.book_type==='series'?'🎬 SERIES':(b.is_premium?'👑 VIP':'FREE')}</span>
+ ${b.cover_url?`<img loading="lazy" src="${esc(b.cover_url)}">`:esc(b.title)}</div>
+ <div class="info"><h3>${esc(b.title)}</h3>
+ <div class="meta">${esc(b.genre||'Story')} • ${b.chapter_count||0} chapters<br>
+ 👁 ${Number(b.views_count||0).toLocaleString()} • ⭐ ${b.avg_rating||0}<br>Status: ${esc(b.status||'published')}</div>
+ </div></div>`).join(''):'<div class="empty">No books yet.<br><a class="btn" href="index.html" style="text-decoration:none">✍️ Write First Story</a></div>';
+}
+async function saveProfile(){
+ const display_name=$('nameInput').value.trim(),bio=$('bioInput').value.trim();
+ if(!display_name){$('msg').textContent='Display name required';return}
+ $('msg').textContent='Saving...';
+ try{
+  const r=await fetch(SUPABASE_URL+'/rest/v1/profiles?id=eq.'+session.user.id,{method:'PATCH',
+  headers:{...headers(),'Prefer':'return=representation'},body:JSON.stringify({display_name,bio})});
+  const d=await r.json();if(!r.ok||!d.length)throw new Error(d.message||'Save failed');
+  $('msg').textContent='Profile saved ✅';loadProfile();
+ }catch(e){$('msg').textContent='Error: '+e.message}
+}
+async function uploadAvatar(e){
+ const f=e.target.files[0];if(!f)return;$('msg').textContent='Uploading avatar...';
+ try{
+  const ext=(f.name.split('.').pop()||'jpg').toLowerCase();
+  const path=session.user.id+'/avatar-'+Date.now()+'.'+ext;
+  const r=await fetch(SUPABASE_URL+'/storage/v1/object/covers/'+path,{method:'POST',
+  headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+session.access_token,'Content-Type':f.type||'image/jpeg'},body:f});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.error||'Upload failed');
+  const avatar_url=SUPABASE_URL+'/storage/v1/object/public/covers/'+path;
+  const u=await fetch(SUPABASE_URL+'/rest/v1/profiles?id=eq.'+session.user.id,{method:'PATCH',
+  headers:{...headers(),'Prefer':'return=representation'},body:JSON.stringify({avatar_url})});
+  if(!u.ok)throw new Error('Avatar save failed');
+  $('msg').textContent='Avatar updated 📸';loadProfile();
+ }catch(err){$('msg').textContent='Error: '+err.message}
+ e.target.value='';
+}
+function logout(){localStorage.removeItem('wguard_session');location.href='index.html'}
 loadProfile();
 </script></body></html>
