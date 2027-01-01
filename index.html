@@ -535,6 +535,17 @@ async function publishBook(){
 <img src="edguard-ai.png" style="width:180px;border-radius:50%">
 <h2 style="color:gold">EDguard AI Agent</h2>
 <div id="chat" style="max-width:700px;margin:auto;text-align:left"></div>
+  <div>
+<button onclick="mode='Consultant'">💼 Consultant</button>
+<button onclick="mode='Scientist'">🔬 Scientist</button>
+<button onclick="mode='Historian'">🏛 Historian</button>
+<button onclick="mode='Finance'">💰 Finance</button>
+<button onclick="mode='Planner'">📊 Planner + Charts</button>
+<button onclick="mode='Teacher'">📚 Teacher</button>
+</div>
+<canvas id="chart" style="max-width:650px;margin:15px auto"></canvas>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>let mode='Consultant';</script>
 <input id="q" placeholder="Ask EDguard AI..." style="width:70%;padding:14px;border-radius:30px">
 <button onclick="ask()" style="padding:14px 25px;background:gold;border:0;border-radius:30px;font-weight:bold">Send</button>
 </section>
@@ -542,7 +553,7 @@ async function publishBook(){
 async function ask(){
 let q=document.getElementById('q').value; if(!q)return;
 chat.innerHTML+=`<p><b>You:</b> ${q}</p><p id="a">Thinking...</p>`;
-let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q})});
+ let r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,mode:mode})});
 let d=await r.json(); document.getElementById('a').innerHTML='<b>EDguard AI:</b> '+d.reply;
 }
 </script>
