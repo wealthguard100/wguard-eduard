@@ -2,87 +2,121 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Author - W.Guard Books</title>
+<meta name="theme-color" content="#0b0b0f">
 <style>
-body{margin:0;font-family:Arial;background:#0b0b0f;color:#fff}
-.wrap{max-width:1000px;margin:auto;padding:24px}
-a{color:#f5c542}.muted{color:#aaa}
-.profile{text-align:center;background:#15151d;border:1px solid #333;border-radius:18px;padding:30px;margin:20px 0}
-.avatar{width:110px;height:110px;border-radius:50%;background:#f5c542;color:#111;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;margin:auto;overflow:hidden}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b0b0f;color:#fff}
+.wrap{max-width:1100px;margin:auto;padding:24px}a{color:#f5c542;text-decoration:none}.muted{color:#aaa;line-height:1.6}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.profile{text-align:center;background:linear-gradient(160deg,#1b1b27,#111118);border:1px solid #333;border-radius:24px;padding:36px 24px;margin:22px 0}
+.avatar{width:124px;height:124px;border-radius:50%;background:#f5c542;color:#111;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:900;margin:auto;overflow:hidden;border:4px solid #f5c542}
 .avatar img{width:100%;height:100%;object-fit:cover}
+h1{margin:16px 0 4px}.role{color:#f5c542;font-weight:900;text-transform:capitalize}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.stat{background:#0b0b0f;border:1px solid #2b2b38;border-radius:16px;padding:14px 20px;min-width:125px}.stat b{display:block;color:#f5c542;font-size:24px}
+.btn{background:#f5c542;color:#111;border:0;padding:13px 30px;border-radius:30px;font-weight:900;cursor:pointer;font-size:16px;margin:6px}
+.btn.following,.btn.ghost{background:transparent;color:#f5c542;border:2px solid #f5c542}.btn:disabled{opacity:.55}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.tools input,.tools select{flex:1;min-width:180px;padding:14px;border-radius:14px;border:1px solid #333;background:#17171f;color:#fff;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px;margin-top:20px}
-.card{background:#17171f;border:1px solid #262633;border-radius:18px;overflow:hidden;cursor:pointer}
-.card:hover{border-color:#f5c542}
-.cover{height:260px;background:linear-gradient(160deg,#f5c542,#7a5410);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#111;font-size:25px;font-weight:900}
-.cover img{width:100%;height:100%;object-fit:cover}.cover.hasImg{padding:0}
-.info{padding:16px}.meta{color:#aaa;font-size:14px;line-height:1.5}
-.btn{background:#f5c542;color:#111;border:0;padding:13px 30px;border-radius:30px;font-weight:900;cursor:pointer;font-size:16px;margin-top:14px}
-.btn.following{background:transparent;color:#f5c542;border:2px solid #f5c542}
-.stats{color:#f5c542;font-weight:bold;margin-top:10px}
+.card{background:#17171f;border:1px solid #262633;border-radius:18px;overflow:hidden;cursor:pointer;transition:.2s}.card:hover{transform:translateY(-5px);border-color:#f5c542}
+.cover{height:260px;background:linear-gradient(160deg,#f5c542,#7a5410);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#111;font-size:25px;font-weight:900;position:relative}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:10px;left:10px;z-index:2;background:#f5c542;color:#111;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:900}
+.info{padding:16px}.info h3{margin:0 0 7px}.meta{color:#aaa;font-size:14px;line-height:1.6}.gold{color:#f5c542;font-weight:bold}
+.empty{background:#15151d;border:1px solid #262633;border-radius:18px;padding:28px;text-align:center;color:#aaa}
+@media(max-width:600px){.wrap{padding:16px}.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.cover{height:220px}}
 </style></head><body><div class="wrap">
-<p><a href="index.html">← Back to books</a></p>
+<div class="top"><a href="index.html">← Back to books</a><a href="index.html#ai">🤖 EDguard AI</a></div>
 <div class="profile" id="profileBox">Loading author...</div>
 <h2>📚 Books by this author</h2>
+<div class="tools">
+<input id="search" placeholder="Search this author's books..." oninput="renderBooks()">
+<select id="sort" onchange="renderBooks()"><option value="new">🆕 Newest</option><option value="views">👁 Most read</option><option value="rating">⭐ Best rating</option><option value="title">A-Z Title</option></select>
+</div>
 <div class="grid" id="grid">Loading...</div>
 </div>
 <script>
 const SUPABASE_URL='https://twmewtaecjaixolebpiy.supabase.co';
 const SUPABASE_KEY='sb_publishable_0kv0dZTbrR7G1MkHHqQkSg_mVxXSyJV';
-let session=JSON.parse(localStorage.getItem('wguard_session')||'null');
+let session=null;try{session=JSON.parse(localStorage.getItem('wguard_session')||'null')}catch(e){}
+const $=id=>document.getElementById(id);
 const esc=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const authorId=new URLSearchParams(location.search).get('id');
-let isFollowing=false,followerCount=0;
-function authHeaders(){return {'apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?session.access_token:SUPABASE_KEY),'Content-Type':'application/json'};}
+let author=null,books=[],isFollowing=false,followerCount=0;
+const headers=()=>({'apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?.access_token||SUPABASE_KEY),'Content-Type':'application/json'});
+async function api(path){const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{headers:headers()});const d=await r.json().catch(()=>[]);if(!r.ok)throw new Error(d.message||d.hint||'Error '+r.status);return d}
 async function loadFollow(){
-  const r=await fetch(SUPABASE_URL+'/rest/v1/follows?select=follower_id&following_id=eq.'+authorId,{headers:authHeaders()});
-  const d=await r.json();followerCount=Array.isArray(d)?d.length:0;
-  isFollowing=!!(session&&session.user&&Array.isArray(d)&&d.some(x=>x.follower_id===session.user.id));
-  const s=document.getElementById('followStats'),b=document.getElementById('followBtn');
-  if(s)s.textContent=followerCount+(followerCount===1?' follower':' followers');
-  if(b){
-    if(session&&session.user&&session.user.id===authorId){b.style.display='none';}
-    else{b.textContent=isFollowing?'✓ Following':'➕ Follow';b.classList.toggle('following',isFollowing);}
-  }
+ try{const d=await api('follows?select=follower_id&following_id=eq.'+authorId);
+ followerCount=d.length;isFollowing=!!(session?.user&&d.some(x=>x.follower_id===session.user.id));
+ const s=$('followStats'),b=$('followBtn');
+ if(s)s.textContent=followerCount.toLocaleString();
+ if(b){if(session?.user?.id===authorId)b.style.display='none';
+ else{b.textContent=isFollowing?'✓ Following':'➕ Follow';b.classList.toggle('following',isFollowing)}}
+ }catch(e){}
 }
 async function toggleFollow(){
-  if(!session||!session.user){alert('Login first to follow');location.href='index.html';return;}
-  const b=document.getElementById('followBtn');b.disabled=true;
-  try{
-    if(isFollowing){
-      const r=await fetch(SUPABASE_URL+'/rest/v1/follows?follower_id=eq.'+session.user.id+'&following_id=eq.'+authorId,{method:'DELETE',headers:authHeaders()});
-      if(!r.ok)throw new Error('Unfollow failed '+r.status);
-    }else{
-      const r=await fetch(SUPABASE_URL+'/rest/v1/follows',{method:'POST',headers:{...authHeaders(),'Prefer':'return=representation'},body:JSON.stringify({follower_id:session.user.id,following_id:authorId})});
-      if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||'Follow failed '+r.status);}
-    }
-    await loadFollow();
-  }catch(e){alert('Error: '+e.message);}
-  b.disabled=false;
+ if(!session?.user){alert('Login first to follow');location.href='index.html';return}
+ const b=$('followBtn');b.disabled=true;
+ try{
+  if(isFollowing){const r=await fetch(SUPABASE_URL+'/rest/v1/follows?follower_id=eq.'+session.user.id+'&following_id=eq.'+authorId,{method:'DELETE',headers:headers()});
+  if(!r.ok)throw new Error('Unfollow failed '+r.status)}
+  else{const r=await fetch(SUPABASE_URL+'/rest/v1/follows',{method:'POST',headers:{...headers(),'Prefer':'return=representation'},body:JSON.stringify({follower_id:session.user.id,following_id:authorId})});
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.message||'Follow failed '+r.status)}}
+  await loadFollow();
+ }catch(e){alert('Error: '+e.message)}
+ b.disabled=false;
+}
+async function shareAuthor(){
+ const url=location.href,title=(author?.display_name||'Author')+' - W.Guard Books';
+ if(navigator.share)await navigator.share({title,url}).catch(()=>{});
+ else{await navigator.clipboard.writeText(url);alert('Author link copied 🔗')}
+}
+function renderProfile(){
+ const views=books.reduce((a,b)=>a+Number(b.views_count||0),0);
+ const chapters=books.reduce((a,b)=>a+Number(b.chapter_count||0),0);
+ $('profileBox').innerHTML=`
+ <div class="avatar">${author.avatar_url?`<img src="${esc(author.avatar_url)}" alt="">`:esc((author.display_name||'A')[0].toUpperCase())}</div>
+ <h1>${esc(author.display_name||'W.Guard Writer')}</h1>
+ <div class="role">${esc(author.role||'writer')}</div>
+ <p class="muted">${esc(author.bio||'No bio yet.')}</p>
+ <div class="stats">
+ <div class="stat"><b id="followStats">${followerCount}</b>Followers</div>
+ <div class="stat"><b>${books.length}</b>Books</div>
+ <div class="stat"><b>${chapters}</b>Chapters</div>
+ <div class="stat"><b>${views.toLocaleString()}</b>Reads</div>
+ </div>
+ <button class="btn" id="followBtn" onclick="toggleFollow()">➕ Follow</button>
+ <button class="btn ghost" onclick="shareAuthor()">↗ Share Author</button>`;
+}
+function renderBooks(){
+ const q=$('search').value.toLowerCase().trim(),sort=$('sort').value;
+ let list=books.filter(b=>!q||(b.title+' '+(b.genre||'')).toLowerCase().includes(q));
+ if(sort==='new')list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ if(sort==='views')list.sort((a,b)=>(b.views_count||0)-(a.views_count||0));
+ if(sort==='rating')list.sort((a,b)=>(b.avg_rating||0)-(a.avg_rating||0));
+ if(sort==='title')list.sort((a,b)=>a.title.localeCompare(b.title));
+ $('grid').innerHTML=list.length?list.map(b=>`
+ <div class="card" onclick="location.href='index.html?book=${b.id}'">
+ <div class="cover"><span class="tag">${b.book_type==='series'?'🎬 SERIES':(b.is_premium?'👑 VIP':'FREE')}</span>
+ ${b.cover_url?`<img loading="lazy" src="${esc(b.cover_url)}" alt="${esc(b.title)}">`:esc(b.title)}</div>
+ <div class="info"><h3>${esc(b.title)}</h3>
+ <div class="meta"><span class="gold">${esc(b.genre||'Story')}</span> • ${esc(b.language||'')}<br>
+ ${b.chapter_count||0} chapters<br>👁 ${Number(b.views_count||0).toLocaleString()} • ⭐ ${b.avg_rating||0} (${b.rating_count||0})</div>
+ </div></div>`).join(''):'<div class="empty">No books found.</div>';
 }
 async function loadAuthor(){
-  if(!authorId){document.getElementById('profileBox').textContent='Author not found';return;}
-  const r=await fetch(SUPABASE_URL+'/rest/v1/profiles?select=display_name,bio,avatar_url,role&id=eq.'+authorId,{headers:authHeaders()});
-  const d=await r.json();const p=d[0];
-  if(!p){document.getElementById('profileBox').textContent='Author not found';}
-  else{
-    document.title=(p.display_name||'Author')+' - W.Guard Books';
-    document.getElementById('profileBox').innerHTML=`
-      <div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc((p.display_name||'A')[0].toUpperCase())}</div>
-      <h1>${esc(p.display_name||'W.Guard Writer')}</h1>
-      <p class="muted">${esc(p.role||'writer')}</p>
-      <p>${esc(p.bio||'No bio yet.')}</p>
-      <div class="stats" id="followStats">0 followers</div>
-      <button class="btn" id="followBtn" onclick="toggleFollow()">➕ Follow</button>`;
-    loadFollow();
-  }
-  const r2=await fetch(SUPABASE_URL+'/rest/v1/books?select=*&author_id=eq.'+authorId+'&status=eq.published&order=created_at.desc',{headers:authHeaders()});
-  const books=await r2.json();const grid=document.getElementById('grid');
-  if(!r2.ok||!books.length){grid.innerHTML='<p class="muted">No published books yet.</p>';return;}
-  grid.innerHTML=books.map(b=>`
-    <div class="card" onclick="location.href='index.html?book=${b.id}'">
-      <div class="cover ${b.cover_url?'hasImg':''}">${b.cover_url?`<img src="${esc(b.cover_url)}">`:esc(b.title)}</div>
-      <div class="info"><h3>${esc(b.title)}</h3>
-      <div class="meta">${esc(b.genre||'Story')} • ${esc(b.language||'')}</div></div>
-    </div>`).join('');
+ if(!authorId){$('profileBox').innerHTML='<div class="empty">Author not found.</div>';$('grid').innerHTML='';return}
+ try{
+  const p=await api('profiles?select=display_name,bio,avatar_url,role&id=eq.'+authorId);
+  author=p[0];
+  if(!author){$('profileBox').innerHTML='<div class="empty">Author not found.</div>';$('grid').innerHTML='';return}
+  document.title=(author.display_name||'Author')+' - W.Guard Books';
+  books=await api('trending_books?select=*&author_id=eq.'+authorId+'&order=created_at.desc').catch(async()=>
+    api('books?select=*&author_id=eq.'+authorId+'&status=eq.published&order=created_at.desc'));
+  renderProfile();renderBooks();loadFollow();
+ }catch(e){
+  $('profileBox').innerHTML='<div class="empty">Error: '+esc(e.message)+'<br><br><button class="btn" onclick="loadAuthor()">Retry</button></div>';
+  $('grid').innerHTML='';
+ }
 }
 loadAuthor();
 </script></body></html>
