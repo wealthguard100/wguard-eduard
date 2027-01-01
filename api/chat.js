@@ -11,7 +11,7 @@ export default async function handler(req,res){
   teacher:'You are EDguard AI, a patient teacher. Explain simply with examples.'
  };
  const prompt=(roles[mode]||roles.consultant)+'\nAnswer in the user language. Keep it useful and not too long.\n\nUser: '+message;
- for(const model of ['gemini-3.8-flash','gemini-2.5-flash']){
+for(const model of ['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-flash-latest']){
   try{
    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
     method:'POST',
