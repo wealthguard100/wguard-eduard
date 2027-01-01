@@ -1,5 +1,6 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDguard AI Agent</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EDguard AI Agent - W.Guard</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -8,49 +9,111 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui;background:#07111f;color:#eaf2ff}
-header{position:sticky;top:0;background:#0b1b31;padding:14px 18px;display:flex;justify-content:space-between;z-index:2}
-h1{font-size:20px;margin:0}h1 span{color:#f5c542}button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:700}
-#chat{max-width:900px;margin:auto;padding:18px 14px 130px}.msg{padding:14px 16px;border-radius:18px;margin:12px 0;line-height:1.6;overflow:auto}
-.user{background:#14532d;margin-left:12%}.ai{background:#10243f;margin-right:4%}.ai table{border-collapse:collapse}.ai td,.ai th{border:1px solid #355;padding:6px}
-#bar{position:fixed;left:0;right:0;bottom:0;background:#0b1b31;padding:12px}
-#row{max-width:900px;margin:auto;display:flex;gap:8px}textarea{flex:1;border-radius:14px;border:1px solid #2b4a73;background:#07111f;color:white;padding:12px;font:inherit;resize:none}
-#send{background:#f5c542;color:#111}.tool{background:#1c3a5f;color:white}small{opacity:.7}
+header{position:sticky;top:0;background:rgba(11,27,49,.96);padding:12px 16px;display:flex;align-items:center;gap:12px;z-index:5;border-bottom:1px solid #1c3a5f}
+header img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #f5c542}
+h1{font-size:20px;margin:0;flex:1}h1 span{color:#f5c542}h1 small{display:block;font-size:12px;color:#9db4d0;font-weight:400}
+button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:700}
+#modes{max-width:920px;margin:auto;padding:14px 14px 0;display:flex;gap:8px;overflow:auto}
+.mode{flex:none;background:#10243f;color:#fff;border:1px solid #2b4a73}.mode.active{background:#f5c542;color:#111}
+#chat{max-width:920px;margin:auto;padding:16px 14px 150px}
+.msg{padding:15px 17px;border-radius:18px;margin:12px 0;line-height:1.65;overflow:auto}
+.user{background:#14532d;margin-left:10%}.ai{background:#10243f;margin-right:3%}
+.msg table{border-collapse:collapse;display:block;overflow:auto}.msg td,.msg th{border:1px solid #355;padding:7px}
+.msg pre{background:#050b14;padding:14px;border-radius:12px;overflow:auto}
+.actions{display:flex;gap:7px;margin-top:10px}.actions button{padding:7px 11px;background:#1c3a5f;color:#fff}
+.suggest{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.suggest button{background:#0b1b31;color:#f5c542;border:1px solid #f5c542}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#0b1b31;padding:12px;border-top:1px solid #1c3a5f}
+#row{max-width:920px;margin:auto;display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;border-radius:16px;border:1px solid #2b4a73;background:#07111f;color:#fff;padding:13px;font:inherit;resize:none;max-height:130px}
+#send{background:#f5c542;color:#111}.tool{background:#1c3a5f;color:#fff}
+#status{max-width:920px;margin:7px auto 0;color:#9db4d0;font-size:13px}
+a{color:#f5c542;text-decoration:none;font-weight:800}
 </style></head><body>
-<header><h1>EDguard <span>AI Agent</span></h1><button class="tool" onclick="clearChat()">New chat</button></header>
+<header><a href="index.html">← Books</a><img src="edguard-ai.png" alt="">
+<h1>EDguard <span>AI Agent</span><small>WealthGuard • Kinyarwanda / English</small></h1>
+<button class="tool" onclick="clearChat()">New chat</button></header>
+<div id="modes"></div>
 <main id="chat"></main>
 <div id="bar"><div id="row">
-<button class="tool" onclick="file.click()">+</button>
+<button class="tool" onclick="file.click()" title="Photo or document">+</button>
 <input id="file" type="file" hidden accept="image/*,.pdf,.docx,.xlsx,.csv,.txt">
-<textarea id="input" rows="2" placeholder="Ask EDguard... English / Kinyarwanda"></textarea>
+<textarea id="input" rows="2" placeholder="Ask EDguard... Baza mu Kinyarwanda"></textarea>
+<button class="tool" onclick="voice()">🎤</button>
 <button id="send" onclick="ask()">Send</button></div>
-<div style="max-width:900px;margin:6px auto"><small id="status">Gemini + Groq + OpenRouter + Tavily</small></div></div>
+<div id="status">Gemini + Groq + OpenRouter + Tavily • Free professional stack</div></div>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-let messages=JSON.parse(localStorage.getItem("edguard")||"[]"),pendingImage=null,docText="";
-const chat=document.getElementById("chat"),input=document.getElementById("input"),statusEl=document.getElementById("status");
-function render(){chat.innerHTML=messages.map(m=>`<div class="msg ${m.role==="user"?"user":"ai"}">${m.role==="user"?m.content.replace(/</g,"&lt;"):DOMPurify.sanitize(marked.parse(m.content))}</div>`).join("")||`<div class="msg ai"><h2>Muraho, ndi EDguard AI Agent</h2><p>Ask money, business, solar, documents, photos, latest news.</p></div>`;
-document.querySelectorAll("pre code").forEach(e=>hljs.highlightElement(e));window.scrollTo(0,document.body.scrollHeight)}
-function save(){localStorage.setItem("edguard",JSON.stringify(messages.slice(-40)));render()}
-function clearChat(){messages=[];save()}
-file.onchange=async e=>{const f=e.target.files[0];if(!f)return;statusEl.textContent="Reading "+f.name;
- if(f.type.startsWith("image/")){const r=new FileReader();r.onload=()=>{pendingImage={mime:f.type,data:r.result.split(",")[1]};statusEl.textContent="Photo ready: "+f.name};r.readAsDataURL(f);return}
- const buf=await f.arrayBuffer();
- if(f.name.endsWith(".pdf")){const pdf=await pdfjsLib.getDocument({data:buf}).promise;docText="";for(let i=1;i<=Math.min(pdf.numPages,20);i++){const p=await pdf.getPage(i);const t=await p.getTextContent();docText+=t.items.map(x=>x.str).join(" ")+"\n"}}
- else if(f.name.endsWith(".docx")) docText=(await mammoth.extractRawText({arrayBuffer:buf})).value;
- else if(f.name.endsWith(".xlsx")){const wb=XLSX.read(buf);docText=wb.SheetNames.map(n=>n+"\n"+XLSX.utils.sheet_to_csv(wb.Sheets[n])).join("\n")}
- else docText=await f.text();
- statusEl.textContent="Document ready: "+f.name};
-async function ask(){let text=input.value.trim();if(!text&&!pendingImage&&!docText)return;
- if(docText) text+="\n\nDOCUMENT:\n"+docText.slice(0,30000);
- messages.push({role:"user",content:text||"Analyze this photo"});input.value="";save();
- statusEl.textContent="Thinking...";
- try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages,image:pendingImage})});
- const d=await r.json();if(!r.ok)throw Error(d.error);
- messages.push({role:"assistant",content:d.reply});statusEl.textContent="Answered by "+d.provider;
- }catch(e){messages.push({role:"assistant",content:"Error: "+e.message})}
- pendingImage=null;docText="";save()}
-input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask()}});
-render();
+const MODES=[['consultant','💼 Consultant'],['scientist','🔬 Scientist'],['historian','🏛 Historian'],['finance','💰 Finance'],['planner','📊 Planner'],['teacher','📚 Teacher']];
+let mode='consultant',messages=[],pendingImage=null,docText='',chartObj=null;
+try{messages=JSON.parse(localStorage.getItem('edguard_ai_full')||'[]')}catch(e){}
+const chat=document.getElementById('chat'),input=document.getElementById('input'),statusEl=document.getElementById('status');
+const esc=t=>String(t||'').replace(/</g,'&lt;');
+function renderModes(){document.getElementById('modes').innerHTML=MODES.map(m=>`<button class="mode ${mode===m[0]?'active':''}" onclick="mode='${m[0]}';renderModes()">${m[1]}</button>`).join('')}
+function render(){
+ chat.innerHTML=messages.length?messages.map((m,i)=>`<div class="msg ${m.role==='user'?'user':'ai'}">
+ <b style="color:#f5c542">${m.role==='user'?'You':'EDguard AI'}</b>
+ ${m.role==='user'?'<p>'+esc(m.content)+'</p>':DOMPurify.sanitize(marked.parse(m.content))}
+ ${m.role!=='user'?`<div class="actions"><button onclick="copyMsg(${i})">Copy</button><button onclick="speakMsg(${i})">🔊 Listen</button></div>`:''}
+ </div>`).join(''):`<div class="msg ai"><h2>Muraho, ndi EDguard AI Agent 👑</h2>
+ <p>Ask business, money, solar, science, history, documents, photos, latest news.</p>
+ <div class="suggest">
+ <button onclick="quick('Ntegurire plan yo kuzigama 100,000 RWF buri kwezi')">💰 Kuzigama</button>
+ <button onclick="quick('Explain solar system for a home in Rwanda with budget table')">☀️ Solar</button>
+ <button onclick="quick('Latest business news in Rwanda today')">📰 Latest news</button>
+ <button onclick="quick('Nigisha physics: power, voltage, current with examples')">🔬 Physics</button>
+ </div></div>`;
+ document.querySelectorAll('pre code').forEach(e=>hljs.highlightElement(e));
+ window.scrollTo(0,document.body.scrollHeight);
+}
+function save(){localStorage.setItem('edguard_ai_full',JSON.stringify(messages.slice(-40)));render()}
+function clearChat(){if(confirm('Clear AI memory?')){messages=[];save()}}
+function quick(q){input.value=q;ask()}
+function copyMsg(i){navigator.clipboard.writeText(messages[i].content);statusEl.textContent='Copied ✅'}
+function speakMsg(i){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(messages[i].content.replace(/[#*|`]/g,''));u.lang=/\b(muraho|amafaranga|kuzigama)\b/i.test(messages[i].content)?'rw-RW':'en-US';speechSynthesis.speak(u)}
+function voice(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Voice not supported on this browser');
+ const r=new R();r.lang='en-US';r.onresult=e=>input.value=e.results[0][0].transcript;r.start()}
+document.getElementById('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;statusEl.textContent='Reading '+f.name+'...';
+ try{
+  if(f.type.startsWith('image/')){const r=new FileReader();r.onload=()=>{pendingImage={mime:f.type,data:r.result.split(',')[1]};statusEl.textContent='Photo ready: '+f.name};r.readAsDataURL(f);return}
+  const buf=await f.arrayBuffer(),name=f.name.toLowerCase();
+  if(name.endsWith('.pdf')){const pdf=await pdfjsLib.getDocument({data:buf}).promise;docText='';
+   for(let i=1;i<=Math.min(pdf.numPages,25);i++){const p=await pdf.getPage(i),t=await p.getTextContent();docText+=t.items.map(x=>x.str).join(' ')+'\n'}}
+  else if(name.endsWith('.docx'))docText=(await mammoth.extractRawText({arrayBuffer:buf})).value;
+  else if(name.endsWith('.xlsx')){const wb=XLSX.read(buf);docText=wb.SheetNames.map(n=>n+'\n'+XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n')}
+  else docText=await f.text();
+  statusEl.textContent='Document ready: '+f.name;
+ }catch(err){statusEl.textContent='File error: '+err.message}
+};
+function drawChart(text){
+ const m=text.match(/CHART_JSON:(\{[\s\S]*?\})/);if(!m)return text;
+ try{const c=JSON.parse(m[1]);
+  const div=document.createElement('div');div.className='msg ai';div.innerHTML='<canvas></canvas>';chat.appendChild(div);
+  if(chartObj)chartObj.destroy();
+  chartObj=new Chart(div.querySelector('canvas'),{type:c.type||'bar',data:{labels:c.labels,datasets:[{label:c.label||'EDguard',data:c.values,backgroundColor:'#f5c542'}]},options:{plugins:{legend:{labels:{color:'#fff'}}},scales:{x:{ticks:{color:'#fff'}},y:{ticks:{color:'#fff'}}}}});
+  return text.replace(m[0],'');
+ }catch(e){return text}
+}
+async function ask(){
+ let text=input.value.trim();if(!text&&!pendingImage&&!docText)return;
+ const shown=text||'Analyze this photo';
+ if(docText)text+='\n\nDOCUMENT:\n'+docText.slice(0,30000);
+ messages.push({role:'user',content:shown});input.value='';save();
+ statusEl.textContent='EDguard thinking • '+mode+'...';document.getElementById('send').disabled=true;
+ try{
+  const history=messages.slice(-12).map((m,i,a)=>i===a.length-1?{role:'user',content:text||shown}:m);
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:text||shown,mode,messages:history,image:pendingImage})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'API error '+r.status);
+  messages.push({role:'assistant',content:d.reply||'No reply'});
+  save();drawChart(d.reply||'');
+  statusEl.textContent='Answered by '+(d.provider||'EDguard')+' • '+mode;
+ }catch(e){messages.push({role:'assistant',content:'Error: '+e.message});save();statusEl.textContent=''}
+ pendingImage=null;docText='';document.getElementById('send').disabled=false;
+}
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+renderModes();render();
 </script></body></html>
