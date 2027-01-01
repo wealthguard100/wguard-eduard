@@ -25,7 +25,7 @@ section{padding:45px 5%}h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;marg
 .card{background:#17171f;border:1px solid #262633;border-radius:18px;overflow:hidden;cursor:pointer;transition:.25s}
 .card:hover{transform:translateY(-6px);border-color:#f5c542}
 .cover{height:260px;background:linear-gradient(160deg,#f5c542,#7a5410);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#111;font-size:25px;font-weight:900}
-.cover img{width:100%;height:100%;object-fit:cover}.cover.hasImg{padding:0}
+.cover img{width:100%;height:100%;object-fit:contain;background:#111}.cover.hasImg{padding:0}
 .info{padding:16px}.info h3{font-size:18px;margin-bottom:7px}.meta{color:#aaa;font-size:14px;line-height:1.5}
 .badge{display:inline-block;background:#f5c542;color:#111;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:900;margin-bottom:9px}
 .contest{background:linear-gradient(135deg,#f5c542,#b97d0a);color:#111;border-radius:24px;padding:35px;text-align:center}
@@ -46,8 +46,8 @@ section{padding:45px 5%}h2{font-size:32px;margin-bottom:8px}.sub{color:#aaa;marg
 .readerTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 .readerText{line-height:1.9;white-space:pre-wrap;font-size:18px;padding:10px 0 25px}
 .readerNav{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
-.coverPreview{width:150px;height:210px;object-fit:cover;border-radius:14px;display:none;margin:10px 0}
-.bookCover{width:170px;height:240px;object-fit:cover;border-radius:16px;margin-bottom:16px}
+.coverPreview{width:150px;height:210px;object-fit:contain;background:#111;border-radius:14px;display:none;margin:10px 0}
+.bookCover{width:170px;height:240px;object-fit:contain;background:#111;border-radius:16px;margin-bottom:16px}
 footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 .profileWrap{position:relative}
 .profileBtn{display:flex;align-items:center;gap:9px;background:#17171f;color:#fff;border:1px solid #f5c542;padding:7px 14px 7px 7px;border-radius:30px;font-weight:900;cursor:pointer;max-width:190px}
@@ -64,15 +64,10 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 .comment b{color:#f5c542}.comment small{color:#888}
 .notif{background:#1e1e28;padding:16px;border-radius:14px;margin:10px 0;cursor:pointer;line-height:1.6}
 .notif.unread{border:1px solid #f5c542}
-@media(max-width:650px){.hero h1{font-size:38px}nav{display:none}.logo{font-size:22px}.profileBtn{max-width:130px}}
-@media(max-width:650px){
-  header{gap:8px;padding:0 10px}
-  header>*{min-width:0}
-  .logo{font-size:17px;white-space:nowrap}
-  header form{flex:1;min-width:0}
-  header input{width:100%;min-width:0}
-  .profileBtn{max-width:90px}
-}
+#modal{z-index:50}#readerModal{z-index:60}
+#editorModal,#writeModal{z-index:9999}
+#authModal,#payModal,#notifModal{z-index:10000}
+@media(max-width:650px){.hero h1{font-size:38px}nav{display:none}.logo{font-size:17px;white-space:nowrap}.profileBtn{max-width:90px}header{gap:8px;padding:10px}header>*{min-width:0}}
 </style>
 </head>
 <body>
@@ -104,13 +99,13 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <div class="plans" id="planGrid">Loading plans...</div>
 </section>
 
-<div class="modal" id="notifModal"><div class="box" style="max-width:550px">
+<div class="modal" id="notifModal" style="z-index:10000"><div class="box" style="max-width:550px">
 <button class="close" onclick="document.getElementById('notifModal').style.display='none'">✕</button>
 <h2>🔔 Notifications</h2><p class="sub">New chapters from authors you follow, free subscription.</p>
 <div id="notifList">Loading...</div>
 </div></div>
 
-<div class="modal" id="authModal"><div class="box" style="max-width:450px">
+<div class="modal" id="authModal" style="z-index:10000"><div class="box" style="max-width:450px">
 <button class="close" onclick="document.getElementById('authModal').style.display='none'">✕</button>
 <h2 id="authTitle">Login</h2><p class="sub">Welcome to W.Guard Books</p>
 <input class="input" id="authName" placeholder="Full name" style="display:none">
@@ -122,7 +117,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <p id="authMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
 </div></div>
 
-<div class="modal" id="payModal"><div class="box" style="max-width:500px">
+<div class="modal" id="payModal" style="z-index:10000"><div class="box" style="max-width:500px">
 <button class="close" onclick="document.getElementById('payModal').style.display='none'">✕</button>
 <h2>👑 Pay Premium</h2><p class="sub" id="payPlanInfo"></p>
 <div class="payBox">Send money to:<br>MTN MoMo: <b>0795 431 925</b><br>Airtel Money: <b>0738 977 665</b><br>Name: <b>Eduard BYIRINGIRO</b></div>
@@ -134,7 +129,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <p id="payMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
 </div></div>
 
-<div class="modal" id="writeModal"><div class="box" style="max-width:650px">
+<div class="modal" id="writeModal" style="z-index:9999"><div class="box" style="max-width:650px">
 <button class="close" onclick="document.getElementById('writeModal').style.display='none'">✕</button>
 <h2>✍️ Publish Your Story</h2>
 <p class="sub">Full Book has Chapters. Series has Episodes, and each Episode has Chapters.</p>
@@ -153,7 +148,7 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 <p id="writeMsg" style="text-align:center;margin-top:14px;color:#f5c542"></p>
 </div></div>
 
-<div class="modal" id="editorModal"><div class="box" style="max-width:750px">
+<div class="modal" id="editorModal" style="z-index:9999"><div class="box" style="max-width:750px">
 <button class="close" onclick="document.getElementById('editorModal').style.display='none'">✕</button>
 <h2 id="editorHeading">✍️ Create Chapter</h2><p class="sub" id="editorSub"></p>
 <input class="input" id="eEpisodeTitle" placeholder="Episode title *" style="display:none">
@@ -180,8 +175,8 @@ footer{text-align:center;color:#888;padding:35px;border-top:1px solid #222}
 </div></div>
 
 <input type="file" id="changeCoverInput" accept="image/*" style="display:none" onchange="uploadChangeCover(event)">
-<footer>W.Guard Books © 2026. Built for Rwandan writers and readers.</footer>
-<div class="modal" id="modal"><div class="box"><button class="close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
+<footer>W.Guard Books © 2026 v100. Built for Rwandan writers and readers.</footer>
+<div class="modal" id="modal" style="z-index:50"><div class="box"><button class="close" onclick="closeModal()">✕</button><div id="modalContent"></div></div></div>
 
 <script>
 const SUPABASE_URL='https://twmewtaecjaixolebpiy.supabase.co';
@@ -439,6 +434,7 @@ function openEditor(mode,bookId,episodeId){
   document.getElementById('ePremium').checked=false;document.getElementById('wordCount').textContent='0';
   document.getElementById('editorMsg').textContent='';
   document.getElementById('editorModal').style.display='block';
+  document.getElementById('editorModal').scrollTop=0;
 }
 function addChapter(bookId,episodeId){openEditor('chapter',bookId,episodeId);}
 function addEpisode(bookId){openEditor('episode',bookId,null);}
@@ -455,6 +451,7 @@ function editChapter(idx){
   document.getElementById('wordCount').textContent=(ch.content||'').trim()?(ch.content||'').trim().split(/\s+/).length:0;
   document.getElementById('editorMsg').textContent='';
   document.getElementById('editorModal').style.display='block';
+  document.getElementById('editorModal').scrollTop=0;
 }
 async function deleteChapter(idx){
   const ch=readerChapters[idx];if(!ch)return;
